@@ -131,7 +131,7 @@ func (p *Process) Stop() error {
 	p.cancel()
 
 	if p.stdin != nil {
-		p.stdin.Close()
+		_ = p.stdin.Close()
 	}
 
 	if p.cmd != nil && p.cmd.Process != nil {
