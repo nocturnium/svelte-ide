@@ -171,7 +171,7 @@ func (h *Handler) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	process := server.NewProcess(cfg)
 	if err := process.Start(); err != nil {
 		log.Printf("[Session %s] Failed to start language server: %v", sessionID, err)
-		conn.WriteJSON(map[string]interface{}{
+		_ = conn.WriteJSON(map[string]interface{}{
 			"jsonrpc": "2.0",
 			"error": map[string]interface{}{
 				"code":    -32002,
@@ -216,9 +216,9 @@ func (h *Handler) routeClientToServer(session *Session) {
 	}()
 
 	session.conn.SetReadLimit(maxMessageSize)
-	session.conn.SetReadDeadline(time.Now().Add(pongWait))
+	_ = session.conn.SetReadDeadline(time.Now().Add(pongWait))
 	session.conn.SetPongHandler(func(string) error {
-		session.conn.SetReadDeadline(time.Now().Add(pongWait))
+		_ = session.conn.SetReadDeadline(time.Now().Add(pongWait))
 		return nil
 	})
 
@@ -274,7 +274,7 @@ func (h *Handler) routeServerToClient(session *Session) {
 			}
 
 			session.mu.Lock()
-			session.conn.SetWriteDeadline(time.Now().Add(writeWait))
+			_ = session.conn.SetWriteDeadline(time.Now().Add(writeWait))
 			err := session.conn.WriteMessage(websocket.TextMessage, msg)
 			session.mu.Unlock()
 
@@ -288,7 +288,7 @@ func (h *Handler) routeServerToClient(session *Session) {
 				log.Printf("[Session %s] LSP error: %v", session.id, err)
 				// Send error notification to client
 				session.mu.Lock()
-				session.conn.WriteJSON(map[string]interface{}{
+				_ = session.conn.WriteJSON(map[string]interface{}{
 					"jsonrpc": "2.0",
 					"method":  "$/error",
 					"params": map[string]interface{}{
@@ -300,7 +300,7 @@ func (h *Handler) routeServerToClient(session *Session) {
 
 		case <-ticker.C:
 			session.mu.Lock()
-			session.conn.SetWriteDeadline(time.Now().Add(writeWait))
+			_ = session.conn.SetWriteDeadline(time.Now().Add(writeWait))
 			err := session.conn.WriteMessage(websocket.PingMessage, nil)
 			session.mu.Unlock()
 
@@ -324,10 +324,10 @@ func (h *Handler) closeSession(session *Session) {
 	log.Printf("[Session %s] Closing session", session.id)
 
 	if session.process != nil {
-		session.process.Stop()
+		_ = session.process.Stop()
 	}
 
-	session.conn.Close()
+	_ = session.conn.Close()
 	h.sessions.Delete(session.id)
 	h.releaseSessionSlot()
 }
