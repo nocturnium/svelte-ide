@@ -36,7 +36,7 @@ func TestSessionClosesWhenServerExits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
 	for {
 		if _, _, err := conn.ReadMessage(); err != nil {
@@ -62,7 +62,7 @@ func TestBlockedServerReleasesSlotOnDisconnect(t *testing.T) {
 		_ = conn.WriteMessage(websocket.TextMessage, big)
 	}
 	time.Sleep(200 * time.Millisecond)
-	conn.Close()
+	_ = conn.Close()
 	waitForSlots(t, h, 0)
 }
 
