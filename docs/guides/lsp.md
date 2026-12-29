@@ -55,20 +55,24 @@ import {
 	DiagnosticMarker
 } from '@nocturnium/svelte-ide';
 
-// Types live in the type surface (also re-exported from root):
+// Stable LSP types are exported from the package root:
 import type {
-	LSPClientConfig,
 	LSPConnectionState,
 	ServerCapabilities,
 	Diagnostic,
-	DiagnosticSeverity,
+	DiagnosticSeverity
+} from '@nocturnium/svelte-ide';
+
+// Full LSP protocol types live on the types subpath:
+import type {
+	LSPClientConfig,
 	CompletionItem,
 	Hover,
 	SignatureHelp,
 	Position,
 	Range,
 	Location
-} from '@nocturnium/svelte-ide';
+} from '@nocturnium/svelte-ide/types';
 ```
 
 ---

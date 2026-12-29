@@ -1,17 +1,17 @@
 # API: Types & Utils
 
-`@nocturnium/svelte-ide` ships a large set of TypeScript type definitions and a small bundle of zero-dependency utility functions. The types model every domain the library touches, the editor, the virtual filesystem, AI assistance, plugins, real-time collaboration, agents, the IDE event system, and the Language Server Protocol, and are published both from the package root (`@nocturnium/svelte-ide`) and from the dedicated `@nocturnium/svelte-ide/types` entry point. The utilities (`@nocturnium/svelte-ide/utils`) cover language detection, human-readable formatting, and keybinding handling. This page summarizes the public type modules and documents the utility functions with real signatures and examples. Everything below is re-exported from the root entry, so you can import any of it from `@nocturnium/svelte-ide` directly. For the components and stores that consume these types, see [API: Components](./components.md), [API: Stores](./stores.md), and [API: Services](./services.md).
+`@nocturnium/svelte-ide` ships TypeScript type definitions covering every domain the library touches (editor, virtual filesystem, AI assistance, plugins, real-time collaboration, agents, IDE events, and LSP) plus zero-dependency utility functions for language detection, human-readable formatting, and keybinding handling. The full type surface is exported from `@nocturnium/svelte-ide/types`, and the utilities live at `@nocturnium/svelte-ide/utils`. The package root (`@nocturnium/svelte-ide`) re-exports the stable public subset (`editor`, `filesystem`, `ai`, and public LSP types `Diagnostic`, `DiagnosticSeverity`, `LSPConnectionState`, `ServerCapabilities`). For the components and stores that consume these types, see [API: Components](./components.md), [API: Stores](./stores.md), and [API: Services](./services.md).
 
-> Stability note: in the package's root barrel (`src/lib/index.ts`), the re-export blocks are annotated with `@public`/`@experimental` JSDoc tags. Almost everything on this page is tagged `@experimental` and may change between minor versions. The exception is a small, deliberately stable LSP subset; see [Stable vs. experimental](#stable-vs-experimental-lsp-types) below. Treat experimental types as useful shapes for your own code, not as a frozen contract.
+> Stability note: types re-exported from the root (`editor`, `filesystem`, `ai`, and the public LSP subset) are `@public` and follow SemVer. The remaining modules on `@nocturnium/svelte-ide/types` and the helpers on `@nocturnium/svelte-ide/utils` are `@experimental` and may change in minor versions.
 
 ---
 
 ## Importing types and utils
 
-Types are type-only re-exports; utilities are real runtime functions.
+Types are type-only re-exports; utilities are runtime functions.
 
 ```ts
-// Types — from the root or the dedicated entry point (both work)
+// Stable public types (root or @nocturnium/svelte-ide/types)
 import type {
 	EditorTab,
 	CursorPosition,
@@ -21,9 +21,10 @@ import type {
 	LSPConnectionState
 } from '@nocturnium/svelte-ide';
 
+// Experimental domain types (@nocturnium/svelte-ide/types)
 import type { CollaborationUser, VFSFileLock } from '@nocturnium/svelte-ide/types';
 
-// Utilities — runtime functions
+// Utilities (@nocturnium/svelte-ide/utils)
 import {
 	detectLanguage,
 	formatFileSize,
@@ -31,8 +32,6 @@ import {
 	defaultKeybindings
 } from '@nocturnium/svelte-ide/utils';
 ```
-
-Both entry points expose the same names; the root re-exports `./types` and `./utils` wholesale.
 
 ---
 
@@ -183,7 +182,7 @@ A typed pub/sub layer for IDE-wide coordination.
 - **Payload interfaces**: strongly-typed payloads per event family, e.g. `FileOpenPayload`, `FileSavePayload`, `EditorChangePayload`, `EditorCursorPayload`, `CommandExecutePayload`, `AIMessagePayload`, `CollabCursorPayload`.
 
 ```ts
-import type { EventBus, EditorCursorPayload } from '@nocturnium/svelte-ide';
+import type { EventBus, EditorCursorPayload } from '@nocturnium/svelte-ide/types';
 
 function trackCursor(bus: EventBus) {
 	return bus.on<EditorCursorPayload>('editor:cursor', (event) => {
@@ -209,7 +208,7 @@ The plugin types model a governed lifecycle (`draft → submitted → reviewing 
 - **`PluginContributions`**: UI contribution points: `commands`, `menus`, `keybindings`, `panels`, `statusBarItems`, `decorations`, `iconThemes`.
 
 ```ts
-import type { PluginProposal } from '@nocturnium/svelte-ide';
+import type { PluginProposal } from '@nocturnium/svelte-ide/types';
 
 function isDeployable(p: PluginProposal): boolean {
 	return p.status === 'approved' && p.testCases.length > 0;
@@ -236,7 +235,7 @@ Types for the optional Yjs-backed collaboration layer. The collab server URL is 
 - **`YjsDocumentOptions`**: `documentId`, optional `initialContent`, undo-manager toggles, and IndexedDB `persistence`.
 
 ```ts
-import type { CollaborationConfig } from '@nocturnium/svelte-ide';
+import type { CollaborationConfig } from '@nocturnium/svelte-ide/types';
 
 const config: CollaborationConfig = {
 	serverUrl: 'wss://collab.example.com',
@@ -262,7 +261,7 @@ Types for visualizing and coordinating multiple AI/human agents in a workspace.
 - **`AgentFilter`** / **`AgentViewMode`** / **`AgentFilterOptions`**, filtering and view-mode helpers for presence UIs.
 
 ```ts
-import type { Agent } from '@nocturnium/svelte-ide';
+import type { Agent } from '@nocturnium/svelte-ide/types';
 
 const reviewer: Agent = {
 	id: 'agent-2',
@@ -293,7 +292,7 @@ Types for the networked virtual filesystem backend the VFS service and component
 - **`VFSError`** (a runtime `class`) / **`VFSErrorCode`**, a typed error carrying a `code` such as `'FILE_LOCKED'`, `'VERSION_CONFLICT'`, or `'FILE_NOT_FOUND'`. Because it is a real class, you can `instanceof`-check it.
 
 ```ts
-import type { VFSEvent } from '@nocturnium/svelte-ide';
+import type { VFSEvent } from '@nocturnium/svelte-ide/types';
 
 function onEvent(event: VFSEvent) {
 	switch (event.type) {
@@ -304,7 +303,7 @@ function onEvent(event: VFSEvent) {
 		case 'lock_released':
 			console.log('released', event.path, 'held by', event.holder);
 			break;
-		// Note: version conflicts are NOT an SSE event type — they surface as a
+		// Version conflicts are not an SSE event type; they surface as a
 		// thrown VFSError with code "VERSION_CONFLICT". Handle them at the call site.
 	}
 }

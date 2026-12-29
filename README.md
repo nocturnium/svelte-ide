@@ -92,8 +92,10 @@ without the design tokens):
 ## Language support
 
 JavaScript · TypeScript · JSX · TSX · HTML · XML · CSS · JSON · Python · Go ·
-Markdown · Svelte (plus a `plaintext` fallback). Call `getSupportedLanguages()`
-to enumerate them at runtime.
+Markdown · Svelte · Rust · Java · C / C++ · C# · Kotlin · Scala · Swift · Ruby ·
+PHP · Groovy · Shell · PowerShell · SQL · YAML · TOML · Dockerfile · Makefile ·
+CMake · Vue (plus a `plaintext` fallback). Call `getSupportedLanguages()` to
+enumerate them at runtime.
 
 ## Feature highlights
 
@@ -185,6 +187,7 @@ explicit and tree-shaking clean.
 | `.../components/layout`            | `IDELayout`, `StatusBar`                                                                                                                                           |
 | `.../components/plugins`           | `PluginPanel`, `PluginCard`, …                                                                                                                                     |
 | `.../stores`                       | Full Svelte 5 runes store surface (layout, editor, ai, plugin, …)                                                                                                  |
+| `.../services`                     | Backend service clients (`vfsClient`, `ideIntegration`, `optimistic`, `errorHandling`, plus `LSPClient` / `createLSPClient`)                                       |
 | `.../plugins`                      | Plugin runtime (`createPluginLoader`, `definePlugin`, `defineCommand`, `definePanel`, `pluginRegistry`)                                                            |
 | `.../crdt`                         | CRDT collaboration primitives (requires Yjs)                                                                                                                       |
 | `.../types`, `.../utils`           | Full type and helper-function surface                                                                                                                              |
@@ -217,6 +220,7 @@ subpaths and **may change in minor versions**:
 - `./components/vfs`: virtual-filesystem lock/conflict UI
 - `./components/plugins`: plugin UI components
 - `./plugins`: plugin runtime/loader
+- `./services`: backend service namespaces (`vfsClient`, `ideIntegration`, `optimistic`, `errorHandling`)
 - `./crdt` and `<CollaborativeEditor>`, realtime collaboration (requires Yjs)
 
 The full store, type, and util surfaces exposed via `./stores`, `./types`, and

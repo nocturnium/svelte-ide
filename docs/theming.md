@@ -16,9 +16,11 @@ In a SvelteKit app, the natural home for this is your root layout:
 <!-- src/routes/+layout.svelte -->
 <script>
 	import '@nocturnium/svelte-ide/theme.css';
+
+	let { children } = $props();
 </script>
 
-<slot />
+{@render children()}
 ```
 
 This single file defines all tokens, the animation `@keyframes`, and a small set of opt-in `.ide-*` helper classes (cursor styles, plugin status badges, agent presence rings, lock badges). It deliberately does **not** apply global `html`/`body`/`*` resets, so it won't fight your application's base styles.

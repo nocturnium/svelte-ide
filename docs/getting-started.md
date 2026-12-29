@@ -7,7 +7,7 @@
 This library targets **Svelte 5 only**. It is built on runes (`$state`, `$derived`, `$props`, `$effect`), so it will not work on Svelte 4 or earlier.
 
 - **Svelte `^5.0.0`**: declared as a peer dependency, so your project must already have it installed.
-- **Node.js `>=18`**: required for the tooling.
+- **Node.js `>=20.19.0`**: required for the tooling (`>=22.17` when developing this repository with SvelteKit 3).
 - A Svelte build setup (SvelteKit or plain Vite + `@sveltejs/vite-plugin-svelte`).
 
 Beyond that Svelte 5 peer, the package ships with **zero required runtime dependencies**, `package.json` declares no top-level `dependencies`, and styling is plain CSS custom properties with no CSS framework. The collaboration extras (`yjs`, `y-websocket`, `y-protocols`) are the only other runtime dependency: they're _optional_ peer dependencies you install only if you use the CRDT module, see [Optional features](#optional-features) below.
@@ -53,7 +53,7 @@ The core editor is `CustomEditor`. It's a controlled component: you own the docu
 A few things worth knowing:
 
 - **Give it a height.** The editor fills its container, so wrap it in an element with a defined height (a fixed `height`, a flex child, etc.).
-- **`language`** drives syntax highlighting. The built-in tokenizer supports JavaScript, TypeScript, JSX, TSX, HTML, XML, CSS, JSON, Python, Go, Markdown, and Svelte; omit it (it defaults to `"plaintext"`) for no highlighting. See [Syntax Highlighting](./guides/syntax-highlighting.md) for the supported set and token classes.
+- **`language`** drives syntax highlighting. The built-in tokenizer supports 31 languages (JavaScript, TypeScript, JSX, TSX, HTML, XML, CSS, JSON, Python, Go, Markdown, Svelte, Rust, Java, C++, C#, Kotlin, Scala, Swift, Ruby, PHP, Groovy, Shell, PowerShell, SQL, YAML, TOML, Dockerfile, Makefile, CMake, and Vue); omit it (it defaults to `"plaintext"`) for no highlighting. See [Syntax Highlighting](./guides/syntax-highlighting.md) for the full list and token classes.
 - **`onChange`** receives the new content string. Write it back to your `$state` to keep the editor in sync.
 - **Other useful props:** `readonly`, `preferences` (a partial `EditorPreferences` object, font size, tab size, line numbers, word wrap, and more), `folding`, `multiCursor`, and `onSave` (fired on Ctrl+S). See the [Editor guide](./guides/editor.md) for the complete prop list.
 
@@ -97,20 +97,20 @@ Your `App.svelte` (and any descendant) can then import and render `CustomEditor`
 
 ## Import paths and entry points
 
-Everything is re-exported from the package root, so a single import works for most cases:
+The stable core is exported from the package root, so a single import works for most cases:
 
 ```ts
 import { CustomEditor, LSPEditor, AIPanel } from '@nocturnium/svelte-ide';
 ```
 
-If you'd rather import from a narrower entry point (for clarity or finer tree-shaking), the package also exposes scoped subpaths that mirror its modules:
+You can also import from narrower domain subpaths for clarity or tree-shaking:
 
 ```ts
 import { CustomEditor } from '@nocturnium/svelte-ide/components/editor';
 import { AIPanel } from '@nocturnium/svelte-ide/components/ai';
 ```
 
-Available subpaths include `./stores`, `./components/editor`, `./components/core`, `./components/ai`, `./components/layout`, `./components/lsp`, `./components/agents`, `./components/vfs`, `./components/plugins`, `./types`, `./utils`, `./plugins`, and `./crdt`. The CRDT module and the client-side plugin runtime are **not** re-exported from root; import them from `@nocturnium/svelte-ide/crdt` and `@nocturnium/svelte-ide/plugins` (see below).
+Available subpaths include `./stores`, `./services`, `./components/editor`, `./components/core`, `./components/ai`, `./components/layout`, `./components/lsp`, `./components/agents`, `./components/vfs`, `./components/plugins`, `./types`, `./utils`, `./plugins`, and `./crdt`. Experimental and backend-dependent subsystems (`./components/agents`, `./components/vfs`, `./components/plugins`, `./plugins`, `./crdt`, the namespaced `./services` clients, and the full `./stores`, `./types`, and `./utils` barrels) are reachable via their dedicated subpaths rather than the root barrel.
 
 > Always import from the published package name. Don't reference `$lib`, that's an internal alias used inside this repo's source, not a public entry point.
 
