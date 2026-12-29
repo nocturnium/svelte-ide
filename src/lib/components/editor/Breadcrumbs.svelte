@@ -227,9 +227,9 @@
 			{#if collapsible && index === 0}
 				<!-- Shown instead of the middle crumbs when the bar is narrow -->
 				<span class="breadcrumb-separator breadcrumb-collapsed-only">›</span>
-				<span class="breadcrumb-ellipsis breadcrumb-collapsed-only" title="Collapsed path segments"
-					>…</span
-				>
+				<span class="breadcrumb-ellipsis breadcrumb-collapsed-only" title="Collapsed path segments">
+					…
+				</span>
 			{/if}
 			<span class="breadcrumb-separator" class:breadcrumb-collapsible={collapsible}>›</span>
 

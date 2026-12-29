@@ -930,10 +930,10 @@ function renderInvoice(order) {
 				<div class="quickactions-editor">
 					<p class="qa-callout">
 						<span class="qa-callout__glint" aria-hidden="true">💡</span>
-						<span
-							>This is a live editor, <strong>select code</strong> or click a line, then open the lightbulb
-							to run a real refactor.</span
-						>
+						<span>
+							This is a live editor, <strong>select code</strong> or click a line, then open the lightbulb
+							to run a real refactor.
+						</span>
 					</p>
 					<div class="qa-editor-wrap">
 						<CustomEditor

@@ -267,9 +267,9 @@
 						<Input placeholder="Error state" error="This field is required" />
 						<label class="field input-success">
 							<Input placeholder="Composed success styling" />
-							<span class="field__success"
-								>{@render iconCheck()} Looks good (composed, not a prop)</span
-							>
+							<span class="field__success">
+								{@render iconCheck()} Looks good (composed, not a prop)
+							</span>
 						</label>
 						<label class="field">
 							<Input placeholder="With helper" />

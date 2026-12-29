@@ -441,9 +441,9 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 					<div class="metric">
 						<dt class="metric-label">Lines in flagged regions</dt>
 						<dd class="metric-value">
-							{complexityMetrics.hotspots.length}<span class="metric-of"
-								>of {content.split('\n').length}</span
-							>
+							{complexityMetrics.hotspots.length}<span class="metric-of">
+								of {content.split('\n').length}
+							</span>
 						</dd>
 					</div>
 				</dl>
@@ -463,9 +463,10 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 		<h2>Ghost pair: AI presence</h2>
 		<p class="section-desc">
 			Visualize AI agents working alongside you: a ghost cursor, a focus-region glow, and an
-			activity label showing where an agent is looking. <strong>The agent here is simulated</strong
-			>, a scripted cursor on a timer, not a model. It demonstrates the rendering layer your own
-			agent would drive.
+			activity label showing where an agent is looking. <strong>
+				The agent here is simulated
+			</strong>, a scripted cursor on a timer, not a model. It demonstrates the rendering layer your
+			own agent would drive.
 		</p>
 
 		<p class="section-desc section-desc--pointer">
@@ -493,19 +494,21 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 					{/each}
 				</select>
 			</label>
-			<button class="control-btn extract-btn" onclick={extractSelection}
-				>⟐ Extract to function</button
-			>
-			<span class="extract-hint"
-				>Select a block of statements inside a function, then extract it.</span
-			>
+			<button class="control-btn extract-btn" onclick={extractSelection}>
+				⟐ Extract to function
+			</button>
+			<span class="extract-hint">
+				Select a block of statements inside a function, then extract it.
+			</span>
 			{#if extractMessage}
 				<span
 					class="extract-toast"
 					class:extract-toast--ok={extractMessage.ok}
 					role="status"
-					aria-live="polite">{extractMessage.text}</span
+					aria-live="polite"
 				>
+					{extractMessage.text}
+				</span>
 			{/if}
 		</div>
 

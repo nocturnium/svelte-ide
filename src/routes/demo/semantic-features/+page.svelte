@@ -376,9 +376,9 @@ export const capitalize = (str: string): string =>
 							<li>
 								<button class="region-item" onclick={() => navigateToLine(region.startLine)}>
 									<span class="region-item__label">{region.label || category}</span>
-									<span class="region-item__lines"
-										>L{region.startLine + 1}-{region.endLine + 1}</span
-									>
+									<span class="region-item__lines">
+										L{region.startLine + 1}-{region.endLine + 1}
+									</span>
 								</button>
 							</li>
 						{/each}
@@ -407,9 +407,9 @@ export const capitalize = (str: string): string =>
 						onclick={() => applyPreset(preset)}
 						aria-pressed={activePreset?.id === preset.id}
 					>
-						<span class="preset-card__icon"
-							><Icon name={PRESET_ICONS[preset.id] ?? 'sparkles'} size={18} /></span
-						>
+						<span class="preset-card__icon">
+							<Icon name={PRESET_ICONS[preset.id] ?? 'sparkles'} size={18} />
+						</span>
 						<div class="preset-card__content">
 							<span class="preset-card__name">{preset.name}</span>
 							<span class="preset-card__desc">{preset.description}</span>
@@ -516,9 +516,10 @@ export const capitalize = (str: string): string =>
 						<rect x="14" y="14" width="7" height="7" />
 					</svg>
 					Structure Map
-					<span class="structure-accordion__badge"
-						>{structureSymbolCount} {structureSymbolCount === 1 ? 'symbol' : 'symbols'}</span
-					>
+					<span class="structure-accordion__badge">
+						{structureSymbolCount}
+						{structureSymbolCount === 1 ? 'symbol' : 'symbols'}
+					</span>
 					<svg
 						class="structure-accordion__chevron"
 						class:structure-accordion__chevron--open={structureMapOpen}
