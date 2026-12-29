@@ -125,14 +125,14 @@ async function sleep(ms: number): Promise<void> {
 // ============================================================================
 
 export async function getWorkspace(workspaceId: string): Promise<VFSWorkspace> {
-	return request<VFSWorkspace>(`/workspaces/${workspaceId}`);
+	return request<VFSWorkspace>(`/workspaces/${encodeURIComponent(workspaceId)}`);
 }
 
 export async function updateWorkspace(
 	workspaceId: string,
 	updates: Partial<VFSWorkspace>
 ): Promise<VFSWorkspace> {
-	return request<VFSWorkspace>(`/workspaces/${workspaceId}`, {
+	return request<VFSWorkspace>(`/workspaces/${encodeURIComponent(workspaceId)}`, {
 		method: 'PATCH',
 		body: JSON.stringify(updates)
 	});
@@ -147,7 +147,9 @@ export async function listWorkspaces(): Promise<VFSWorkspace[]> {
 // ============================================================================
 
 export async function readFile(workspaceId: string, path: string): Promise<VFSFile> {
-	return request<VFSFile>(`/files?workspace=${workspaceId}&path=${encodeURIComponent(path)}`);
+	return request<VFSFile>(
+		`/files?workspace=${encodeURIComponent(workspaceId)}&path=${encodeURIComponent(path)}`
+	);
 }
 
 export async function writeFile(
@@ -187,7 +189,7 @@ export async function renameFile(
 
 export async function getFileInfo(workspaceId: string, path: string): Promise<VFSFileInfo> {
 	return request<VFSFileInfo>(
-		`/files/info?workspace=${workspaceId}&path=${encodeURIComponent(path)}`
+		`/files/info?workspace=${encodeURIComponent(workspaceId)}&path=${encodeURIComponent(path)}`
 	);
 }
 
@@ -207,7 +209,9 @@ export async function copyFile(
 // ============================================================================
 
 export async function readDirectory(workspaceId: string, path: string): Promise<VFSDirectory> {
-	return request<VFSDirectory>(`/dirs?workspace=${workspaceId}&path=${encodeURIComponent(path)}`);
+	return request<VFSDirectory>(
+		`/dirs?workspace=${encodeURIComponent(workspaceId)}&path=${encodeURIComponent(path)}`
+	);
 }
 
 export async function createDirectory(workspaceId: string, path: string): Promise<VFSFileInfo> {
@@ -266,20 +270,20 @@ export async function commitTransaction(
 	transactionId: string,
 	operations: VFSOperation[]
 ): Promise<VFSTransactionResult> {
-	return request<VFSTransactionResult>(`/tx/${transactionId}/commit`, {
+	return request<VFSTransactionResult>(`/tx/${encodeURIComponent(transactionId)}/commit`, {
 		method: 'POST',
 		body: JSON.stringify({ operations })
 	});
 }
 
 export async function rollbackTransaction(transactionId: string): Promise<void> {
-	return request<void>(`/tx/${transactionId}/rollback`, {
+	return request<void>(`/tx/${encodeURIComponent(transactionId)}/rollback`, {
 		method: 'POST'
 	});
 }
 
 export async function getTransaction(transactionId: string): Promise<VFSTransaction> {
-	return request<VFSTransaction>(`/tx/${transactionId}`);
+	return request<VFSTransaction>(`/tx/${encodeURIComponent(transactionId)}`);
 }
 
 /**
@@ -376,7 +380,7 @@ export async function refreshLock(
 export async function getLockInfo(workspaceId: string, path: string): Promise<VFSFileLock | null> {
 	try {
 		return await request<VFSFileLock>(
-			`/locks?workspace=${workspaceId}&path=${encodeURIComponent(path)}`
+			`/locks?workspace=${encodeURIComponent(workspaceId)}&path=${encodeURIComponent(path)}`
 		);
 	} catch (err) {
 		if (err instanceof VFSError && err.code === 'FILE_NOT_FOUND') {
@@ -387,7 +391,7 @@ export async function getLockInfo(workspaceId: string, path: string): Promise<VF
 }
 
 export async function listLocks(workspaceId: string): Promise<VFSFileLock[]> {
-	return request<VFSFileLock[]>(`/locks?workspace=${workspaceId}`);
+	return request<VFSFileLock[]>(`/locks?workspace=${encodeURIComponent(workspaceId)}`);
 }
 
 export async function forceReleaseLock(
@@ -435,12 +439,13 @@ export async function batchUpdate(
 	holder: string,
 	updates: Array<{ path: string; content: string; version?: number }>
 ): Promise<VFSTransactionResult> {
-	// Acquire all locks first
+	// Acquire all locks in deterministic path order to avoid lock-ordering cycles.
 	const locks: VFSFileLock[] = [];
+	const lockPaths = [...new Set(updates.map((u) => u.path))].sort();
 
 	try {
-		for (const update of updates) {
-			const lock = await acquireLock(workspaceId, update.path, holder);
+		for (const path of lockPaths) {
+			const lock = await acquireLock(workspaceId, path, holder);
 			locks.push(lock);
 		}
 

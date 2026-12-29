@@ -726,6 +726,9 @@ export class KotlinTokenizer {
 	 * Handles nested braces. `start` indexes the `$`. Returns the index just past
 	 * the closing `}` (or end of text when unterminated on this line).
 	 */
+	private templateNestingDepth = 0;
+	private static readonly MAX_TEMPLATE_DEPTH = 32;
+
 	private emitBraceTemplate(tokens: Token[], text: string, start: number, basePos: number): number {
 		tokens.push(createToken('string.template', '${', basePos + start));
 		let depth = 1;
@@ -759,7 +762,16 @@ export class KotlinTokenizer {
 		const exprEnd = j; // index of the closing } (or text.length if unterminated)
 		const inner = text.slice(exprStart, exprEnd);
 		if (inner.length > 0) {
-			this.tokenizeFragment(tokens, inner, basePos + exprStart);
+			if (this.templateNestingDepth < KotlinTokenizer.MAX_TEMPLATE_DEPTH) {
+				this.templateNestingDepth++;
+				try {
+					this.tokenizeFragment(tokens, inner, basePos + exprStart);
+				} finally {
+					this.templateNestingDepth--;
+				}
+			} else {
+				tokens.push(createToken('string', inner, basePos + exprStart));
+			}
 		}
 		if (j < text.length && text[j] === '}') {
 			tokens.push(createToken('string.template', '}', basePos + j));

@@ -1,39 +1,33 @@
 <script module lang="ts">
-	import { formatInlineMarkdown } from '../../utils/safe-markdown';
+	import { escapeHtml, formatInlineMarkdown } from '../../utils/safe-markdown';
 
-	// Simple markdown renderer for hover content
-	// Handles code blocks, inline code, bold, italic, and links
-	function renderMarkdown(text: string): string {
-		let html = escapeHtml(text);
-
-		// Code blocks with language
-		html = html.replace(
-			/```(\w+)?\n([\s\S]*?)```/g,
-			(_, lang, code) =>
-				`<pre class="hover-tooltip__code-block" data-lang="${lang || ''}">${code.trim()}</pre>`
-		);
-
-		// Inline code
-		html = html.replace(/`([^`]+)`/g, '<code class="hover-tooltip__inline-code">$1</code>');
-
-		// Bold, italic and links (links first, hrefs validated)
-		html = formatInlineMarkdown(html, 'noopener');
-
-		// Line breaks
-		html = html.replace(/\n/g, '<br>');
-
-		return html;
+	function renderInlineProse(text: string): string {
+		const inlineCode = /`([^`]+)`/g;
+		let out = '';
+		let last = 0;
+		for (const match of text.matchAll(inlineCode)) {
+			out += formatInlineMarkdown(text.slice(last, match.index), 'noopener');
+			out += `<code class="hover-tooltip__inline-code">${escapeHtml(match[1])}</code>`;
+			last = match.index + match[0].length;
+		}
+		out += formatInlineMarkdown(text.slice(last), 'noopener');
+		return out.replace(/\n/g, '<br>');
 	}
 
-	function escapeHtml(text: string): string {
-		const map: Record<string, string> = {
-			'&': '&amp;',
-			'<': '&lt;',
-			'>': '&gt;',
-			'"': '&quot;',
-			"'": '&#039;'
-		};
-		return text.replace(/[&<>"']/g, (char) => map[char]);
+	// Simple markdown renderer for hover content: fenced code blocks, inline code,
+	// bold, italic, and validated links.
+	function renderMarkdown(text: string): string {
+		const fenced = /```(\w+)?\n([\s\S]*?)```/g;
+		let out = '';
+		let last = 0;
+		for (const match of text.matchAll(fenced)) {
+			out += renderInlineProse(text.slice(last, match.index));
+			const lang = match[1] ? escapeHtml(match[1]) : '';
+			out += `<pre class="hover-tooltip__code-block" data-lang="${lang}">${escapeHtml(match[2].trim())}</pre>`;
+			last = match.index + match[0].length;
+		}
+		out += renderInlineProse(text.slice(last));
+		return out;
 	}
 </script>
 

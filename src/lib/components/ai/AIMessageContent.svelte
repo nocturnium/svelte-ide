@@ -99,21 +99,10 @@
 		return result;
 	}
 
-	// Escape HTML special characters so raw markup in (untrusted) model output
-	// is rendered as text, never interpreted as HTML.
-	function escapeHtml(text: string): string {
-		return text
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;')
-			.replace(/'/g, '&#39;');
-	}
-
-	// Format text with basic markdown. Input is escaped FIRST, then a small set of
-	// safe inline elements is re-introduced, so the only HTML emitted is ours.
+	// Format text with basic markdown; formatInlineMarkdown escapes all raw text
+	// and validates link schemes before emitting HTML.
 	function formatText(text: string): string {
-		return formatInlineMarkdown(escapeHtml(text)).replace(/\n/g, '<br>');
+		return formatInlineMarkdown(text).replace(/\n/g, '<br>');
 	}
 
 	// Copy code to clipboard
