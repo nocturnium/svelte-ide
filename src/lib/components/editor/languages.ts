@@ -489,6 +489,21 @@ const languages: Record<string, LanguageConfig> = {
 			['<', '>']
 		]
 	},
+	svelte: {
+		id: 'svelte',
+		name: 'Svelte',
+		extensions: ['svelte'],
+		mimeTypes: ['text/x-svelte'],
+		blockComment: ['<!--', '-->'],
+		autoClosingPairs: [
+			['{', '}'],
+			['[', ']'],
+			['(', ')'],
+			['"', '"'],
+			["'", "'"],
+			['<', '>']
+		]
+	},
 	plaintext: {
 		id: 'plaintext',
 		name: 'Plain Text',

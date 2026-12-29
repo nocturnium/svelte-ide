@@ -88,9 +88,16 @@ export function focusTrap(node: HTMLElement, options: FocusTrapOptions = {}) {
 	// A dialog with no tabbable content still has to hold focus (and be announced).
 	if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '-1');
 
-	const initial = current.initialFocus
+	const initialCandidate = current.initialFocus
 		? node.querySelector<HTMLElement>(current.initialFocus)
 		: null;
+	const initial =
+		initialCandidate &&
+		isRendered(initialCandidate) &&
+		!initialCandidate.hasAttribute('disabled') &&
+		!initialCandidate.hasAttribute('inert')
+			? initialCandidate
+			: null;
 	(initial ?? getFocusable(node)[0] ?? node).focus();
 
 	function onKeydown(event: KeyboardEvent) {
@@ -109,6 +116,7 @@ export function focusTrap(node: HTMLElement, options: FocusTrapOptions = {}) {
 	}
 
 	function onFocusIn(event: FocusEvent) {
+		if (!node.isConnected) return;
 		const target = event.target as Node | null;
 		if (target && !node.contains(target)) {
 			(getFocusable(node)[0] ?? node).focus();

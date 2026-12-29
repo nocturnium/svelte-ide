@@ -131,14 +131,11 @@
 
 	const groupedChanges = $derived(getGroupedChanges());
 
-	/**
-	 * Handle mouse enter on change indicator
-	 */
 	function handleMouseEnter(change: DiffLine, event: MouseEvent) {
 		hoveredChange = change;
 		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
 		tooltipPosition = {
-			top: rect.top + window.scrollY,
+			top: rect.top,
 			left: rect.right + 8
 		};
 	}

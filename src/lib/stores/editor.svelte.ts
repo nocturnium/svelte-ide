@@ -300,9 +300,12 @@ export function setAIEditing(tabId: string, editing: boolean): void {
  * Reorder tabs
  */
 export function reorderTabs(fromIndex: number, toIndex: number): void {
+	if (fromIndex < 0 || fromIndex >= state.tabs.length) return;
+	const targetIndex = Math.max(0, Math.min(toIndex, state.tabs.length - 1));
+	if (fromIndex === targetIndex) return;
 	const newTabs = [...state.tabs];
 	const [removed] = newTabs.splice(fromIndex, 1);
-	newTabs.splice(toIndex, 0, removed);
+	newTabs.splice(targetIndex, 0, removed);
 	state.tabs = newTabs;
 }
 

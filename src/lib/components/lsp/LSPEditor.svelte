@@ -9,7 +9,7 @@
 	 * - Inline diagnostics
 	 */
 
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import type { EditorPreferences } from '$lib/types';
 	import type { LSPClient } from '$lib/services/lsp-client';
 	import type { CompletionItem, Hover, SignatureHelp, Diagnostic } from '$lib/types/lsp';
@@ -346,46 +346,32 @@
 
 	// === Lifecycle ===
 
-	let unsubscribeDiagnostics: (() => void) | null = null;
-
 	onMount(() => {
-		// Open document when mounted with client
-		if (lspClient) {
-			openDocument();
-
-			// Subscribe to diagnostics using the correct API
-			unsubscribeDiagnostics = lspClient.on('onDiagnostics', handleDiagnosticsUpdate);
-		}
-
 		return () => {
-			// Clear timers
 			if (hoverTimeout) clearTimeout(hoverTimeout);
 			if (completionTimeout) clearTimeout(completionTimeout);
-
-			// Unsubscribe from diagnostics
-			if (unsubscribeDiagnostics) {
-				unsubscribeDiagnostics();
-				unsubscribeDiagnostics = null;
-			}
-
-			// Close document
-			if (lspClient && documentOpen) {
-				lspClient.didClose(uri);
-			}
 		};
 	});
 
-	// Watch for client changes
+	// Synchronize document open/close and diagnostics subscription whenever lspClient or uri changes.
 	$effect(() => {
-		if (lspClient && !documentOpen) {
-			openDocument();
-			// Unsubscribe previous subscription
-			if (unsubscribeDiagnostics) {
-				unsubscribeDiagnostics();
-			}
-			// Re-subscribe with correct API
-			unsubscribeDiagnostics = lspClient.on('onDiagnostics', handleDiagnosticsUpdate);
+		const client = lspClient;
+		const currentUri = uri;
+		if (!client) {
+			documentOpen = false;
+			return;
 		}
+
+		untrack(() => openDocument());
+		const unsubscribe = client.on('onDiagnostics', handleDiagnosticsUpdate);
+
+		return () => {
+			unsubscribe();
+			if (documentOpen) {
+				client.didClose(currentUri);
+				documentOpen = false;
+			}
+		};
 	});
 </script>
 

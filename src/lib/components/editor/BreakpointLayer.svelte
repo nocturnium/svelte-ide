@@ -265,23 +265,16 @@
 			{/each}
 		</div>
 
-		<!-- Clickable gutter area for adding breakpoints -->
+		<!-- Clickable gutter area for adding breakpoints (pointer-only hit target; individual breakpoints expose keyboard buttons above) -->
+		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 		<div
 			class="breakpoint-click-area"
-			role="button"
-			tabindex={-1}
 			style="width: {gutterWidth}px;"
 			onclick={(e) => {
 				const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
 				const y = e.clientY - rect.top;
 				const line = Math.floor(y / lineHeight);
 				handleGutterClick(line, e);
-			}}
-			onkeydown={(e) => {
-				if (e.key === 'Enter') {
-					const _rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-					handleGutterClick(0, e as unknown as MouseEvent);
-				}
 			}}
 		></div>
 	</div>

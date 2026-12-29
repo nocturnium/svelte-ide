@@ -123,12 +123,41 @@ describe('TimelineManager', () => {
 			expect(manager.getSnapshots()[0].metadata.changeType).toBe('checkpoint');
 		});
 
-		it('captures auto-snapshots at configured interval', () => {
+		it('captures auto-snapshots at configured interval when content changes', () => {
 			manager.start('content');
 			expect(manager.getSnapshots()).toHaveLength(1);
 
+			manager.recordChange('updated content');
 			vi.advanceTimersByTime(30000);
 			expect(manager.getSnapshots().length).toBeGreaterThanOrEqual(2);
+		});
+
+		it('skips duplicate auto-snapshots when content is unchanged', () => {
+			manager.start('content');
+			expect(manager.getSnapshots()).toHaveLength(1);
+
+			vi.advanceTimersByTime(90000);
+			expect(manager.getSnapshots()).toHaveLength(1);
+		});
+
+		it('prunes only the excess non-significant snapshots when over maxSnapshots', () => {
+			const bounded = new TimelineManager({ maxSnapshots: 5 });
+			bounded.captureSnapshot('v0', {
+				author: 'user',
+				authorColor: '#fff',
+				isAI: false,
+				changeType: 'checkpoint'
+			});
+			for (let i = 1; i <= 5; i++) {
+				bounded.captureSnapshot(`v${i}`, {
+					author: 'user',
+					authorColor: '#fff',
+					isAI: false,
+					changeType: 'edit'
+				});
+			}
+			// 6 captured, maxSnapshots is 5: only 1 excess non-significant snapshot is pruned.
+			expect(bounded.getSnapshots()).toHaveLength(5);
 		});
 
 		it('stop prevents further auto-snapshots', () => {

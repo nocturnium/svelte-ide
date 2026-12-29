@@ -32,7 +32,7 @@ import (
 
 // version is reported by /health. Override at build time with
 // -ldflags "-X main.version=x.y.z".
-var version = "2.0.0"
+var version = "2.0.1"
 
 // defaultAddr keeps the bridge reachable only from this machine.
 const defaultAddr = "127.0.0.1:8765"
@@ -57,51 +57,42 @@ func main() {
 		}
 	}
 
-	// Create server registry with available language servers
 	registry := server.NewRegistry()
 
-	// Register Go language server (gopls)
 	registry.Register("go", server.Config{
 		Command:   *gopls,
 		Args:      []string{"serve"},
 		Languages: []string{"go"},
 	})
 
-	// Register TypeScript language server
 	registry.Register("typescript", server.Config{
 		Command:   *tsserver,
 		Args:      []string{"--stdio"},
 		Languages: []string{"typescript", "javascript", "typescriptreact", "javascriptreact"},
 	})
 
-	// Create the bridge handler
 	bridgeHandler := bridge.NewHandler(registry, allowedOrigins, *maxSessions)
 
-	// Setup HTTP routes
 	mux := http.NewServeMux()
-
-	// WebSocket endpoint for LSP connections
 	mux.HandleFunc("/lsp", bridgeHandler.HandleWebSocket)
 
-	// Health check endpoint
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"status":"ok","version":"` + version + `"}`))
 	})
 
-	// Server info endpoint
 	mux.HandleFunc("/info", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(registry.InfoJSON()))
 	})
 
-	// Create HTTP server with timeouts
+	// Use ReadHeaderTimeout rather than ReadTimeout/WriteTimeout so long-lived
+	// upgraded WebSocket connections are not killed after 15 seconds.
 	httpServer := &http.Server{
-		Addr:         *addr,
-		Handler:      corsMiddleware(mux, allowedOrigins),
-		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
-		IdleTimeout:  60 * time.Second,
+		Addr:              *addr,
+		Handler:           corsMiddleware(mux, allowedOrigins),
+		ReadHeaderTimeout: 15 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
 	// Start server in goroutine
@@ -153,10 +144,9 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	// Shutdown bridge (kills all language servers)
+	// Stop all language server processes before closing HTTP listeners.
 	bridgeHandler.Shutdown()
 
-	// Shutdown HTTP server
 	if err := httpServer.Shutdown(ctx); err != nil {
 		log.Printf("Server shutdown error: %v", err)
 	}
@@ -164,7 +154,6 @@ func main() {
 	log.Println("Server stopped")
 }
 
-// corsMiddleware reflects the request Origin only when it is allowed, instead of
 // displayAddr turns a listen address into something a user can paste into a
 // browser: ":8765" becomes "localhost:8765".
 func displayAddr(addr string) string {

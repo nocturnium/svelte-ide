@@ -102,18 +102,7 @@
 
 	<!-- Content -->
 	<div class="plugin-panel__content">
-		{#if getLoadingProposals()}
-			<div class="plugin-panel__loading">
-				<Spinner size="md" />
-				<span>Loading plugins...</span>
-			</div>
-		{:else if getError()}
-			<div class="plugin-panel__error">
-				<Icon name="error" size={24} />
-				<span>{getError()}</span>
-				<Button variant="ghost" size="sm" onclick={fetchProposals}>Retry</Button>
-			</div>
-		{:else if activeTab === 'installed'}
+		{#if activeTab === 'installed'}
 			{#if installedPlugins.length === 0}
 				<div class="plugin-panel__empty">
 					<!-- Static container glyph, not the radial `plugin` spoke (which mirrors
@@ -142,6 +131,17 @@
 					{/each}
 				</div>
 			{/if}
+		{:else if getLoadingProposals()}
+			<div class="plugin-panel__loading">
+				<Spinner size="md" />
+				<span>Loading plugins...</span>
+			</div>
+		{:else if getError()}
+			<div class="plugin-panel__error">
+				<Icon name="error" size={24} />
+				<span>{getError()}</span>
+				<Button variant="ghost" size="sm" onclick={fetchProposals}>Retry</Button>
+			</div>
 		{:else if activeTab === 'available'}
 			{#if availablePlugins.length === 0}
 				<div class="plugin-panel__empty">

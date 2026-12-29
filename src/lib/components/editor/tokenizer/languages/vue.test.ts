@@ -363,17 +363,12 @@ describe('VueTokenizer', () => {
 		});
 	});
 
-	// ─────────────────────────────────────────────────────────────────────────
-	// A+ closures: precise sub-tokenization of template expressions, robust
-	// brace/quote scanning, multi-line opening <script>/<style> tags, and routing
-	// template expressions to the TS tokenizer in a lang="ts" SFC. Each test below
-	// fails on the pre-improvement tokenizer and passes after.
-	// ─────────────────────────────────────────────────────────────────────────
+	// Sub-tokenization of template expressions, string-aware brace/quote scanning,
+	// multi-line opening <script>/<style> tags, and TS expression routing in lang="ts" SFCs.
 
 	describe('mustache close scanning (string-aware)', () => {
-		// Regression: `}}` INSIDE a string literal in the interpolation must NOT close
-		// the mustache. A prior naive indexOf('}}') closed early, bleeding the real
-		// tail (`'] }}`) out as plain `text` and mis-placing the closing brace.
+		// Regression: `}}` inside a string literal in the interpolation must not close
+		// the mustache prematurely.
 		it('does not close on `}}` inside a single-quoted string', () => {
 			const line = tok(createVueTokenizer(), "<p>{{ obj['}}'] }}</p>");
 			expectToken(line, 'string', "'}}'");

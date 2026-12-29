@@ -110,6 +110,7 @@ export class TimelineManager {
 	private snapshotTimer: ReturnType<typeof setInterval> | null = null;
 	private lastContent: string = '';
 	private lastSnapshotTime: number = 0;
+	private snapshotCounter: number = 0;
 
 	constructor(config: Partial<TimelineConfig> = {}) {
 		this.config = { ...DEFAULT_CONFIG, ...config };
@@ -119,6 +120,7 @@ export class TimelineManager {
 	 * Start auto-snapshot timer
 	 */
 	start(initialContent: string): void {
+		this.stop();
 		this.lastContent = initialContent;
 		this.lastSnapshotTime = Date.now();
 
@@ -133,7 +135,8 @@ export class TimelineManager {
 
 		// Start auto-snapshot timer
 		this.snapshotTimer = setInterval(() => {
-			if (this.lastContent) {
+			const latest = this.snapshots[this.snapshots.length - 1];
+			if (this.lastContent && latest?.content !== this.lastContent) {
 				this.captureSnapshot(this.lastContent, {
 					author: this.config.defaultAuthor.id,
 					authorColor: this.config.defaultAuthor.color,
@@ -184,7 +187,7 @@ export class TimelineManager {
 		}
 
 		const snapshot: TimelineSnapshot = {
-			id: `snapshot-${timestamp}-${Math.random().toString(36).substr(2, 9)}`,
+			id: `snapshot-${timestamp}-${++this.snapshotCounter}`,
 			timestamp,
 			content,
 			metadata,
@@ -406,16 +409,16 @@ export class TimelineManager {
 	private pruneSnapshots(): void {
 		if (this.snapshots.length <= this.config.maxSnapshots) return;
 
-		// Keep first, last, and evenly distributed middle snapshots
-		const toRemove = this.snapshots.length - this.config.maxSnapshots;
+		let toRemove = this.snapshots.length - this.config.maxSnapshots;
 
-		// Remove oldest non-significant snapshots (keep checkpoints, saves, commits)
+		// Remove oldest non-significant snapshots first (keep first, last, and checkpoints/saves/commits).
 		const significantTypes: SnapshotMetadata['changeType'][] = ['commit', 'save', 'checkpoint'];
 
 		for (let i = 1; i < this.snapshots.length - 1 && toRemove > 0; i++) {
 			if (!significantTypes.includes(this.snapshots[i].metadata.changeType)) {
 				this.snapshots.splice(i, 1);
 				i--;
+				toRemove--;
 			}
 		}
 	}

@@ -66,15 +66,16 @@
 		}
 	}
 
-	// Truncate long results
 	function truncateResult(
 		r: string,
 		maxLength: number = 500
 	): { text: string; truncated: boolean } {
-		if (r.length <= maxLength) return { text: r, truncated: false };
-		return { text: r.slice(0, maxLength), truncated: true };
+		const chars = Array.from(r);
+		if (chars.length <= maxLength) return { text: r, truncated: false };
+		return { text: chars.slice(0, maxLength).join(''), truncated: true };
 	}
 
+	const formattedArguments = $derived(formatResult(toolCall.arguments));
 	const formattedResult = $derived(result !== undefined ? formatResult(result) : null);
 	const truncatedResult = $derived(formattedResult ? truncateResult(formattedResult) : null);
 </script>
@@ -125,7 +126,7 @@
 					<Icon name="arrow-right" size={12} />
 					<span>Arguments</span>
 				</div>
-				<pre class="tool-call__code">{JSON.stringify(toolCall.arguments, null, 2)}</pre>
+				<pre class="tool-call__code">{formattedArguments}</pre>
 			</div>
 
 			<!-- Result Section -->

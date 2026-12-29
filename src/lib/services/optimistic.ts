@@ -187,6 +187,7 @@ export function createOptimisticState<T>(initialValue: T) {
 	let currentValue = initialValue;
 	let pendingValue: T | null = null;
 	let isPending = false;
+	let updateSeq = 0;
 
 	return {
 		get value(): T {
@@ -201,14 +202,12 @@ export function createOptimisticState<T>(initialValue: T) {
 			return currentValue;
 		},
 
-		/**
-		 * Apply an optimistic update
-		 */
 		async update(
 			newValue: T,
 			commit: () => Promise<T>,
 			config?: OptimisticConfig
 		): Promise<OptimisticResult<T>> {
+			const seq = ++updateSeq;
 			const previousValue = currentValue;
 			pendingValue = newValue;
 			isPending = true;
@@ -216,24 +215,26 @@ export function createOptimisticState<T>(initialValue: T) {
 			const result = await optimisticUpdate({
 				type: 'state_update',
 				payload: newValue,
-				apply: () => {
-					// Already set pendingValue above
-				},
+				apply: () => {},
 				rollback: () => {
-					pendingValue = null;
-					isPending = false;
+					if (seq === updateSeq) {
+						pendingValue = null;
+						isPending = false;
+					}
 				},
 				commit: async () => {
 					const confirmed = await commit();
-					currentValue = confirmed;
-					pendingValue = null;
-					isPending = false;
+					if (seq === updateSeq) {
+						currentValue = confirmed;
+						pendingValue = null;
+						isPending = false;
+					}
 					return confirmed;
 				},
 				config
 			});
 
-			if (!result.success) {
+			if (!result.success && seq === updateSeq) {
 				pendingValue = null;
 				isPending = false;
 				currentValue = previousValue;
@@ -242,10 +243,8 @@ export function createOptimisticState<T>(initialValue: T) {
 			return result;
 		},
 
-		/**
-		 * Confirm a pending value (e.g., from server response)
-		 */
 		confirm(value: T): void {
+			updateSeq++;
 			currentValue = value;
 			pendingValue = null;
 			isPending = false;
@@ -486,38 +485,52 @@ export function createDebouncedOptimistic<T>(
 	delayMs: number = 500
 ) {
 	let timeoutId: ReturnType<typeof setTimeout> | null = null;
-	let pendingValue: T | null = null;
-	let pendingResolve: ((result: OptimisticResult<T>) => void) | null = null;
+	let hasPending = false;
+	let pendingValue: T | undefined;
+	let pendingRollback: RollbackFn | null = null;
+	let pendingResolvers: Array<(result: OptimisticResult<T>) => void> = [];
+
+	async function runCommit(): Promise<void> {
+		if (!hasPending) return;
+
+		const valueToCommit = pendingValue as T;
+		const rollback = pendingRollback ?? (() => {});
+		const resolvers = pendingResolvers;
+
+		hasPending = false;
+		pendingValue = undefined;
+		pendingRollback = null;
+		pendingResolvers = [];
+		timeoutId = null;
+
+		const result = await optimisticUpdate({
+			type: 'debounced_update',
+			payload: valueToCommit,
+			apply: () => {},
+			rollback,
+			commit: () => commitFn(valueToCommit)
+		});
+
+		for (const resolve of resolvers) {
+			resolve(result);
+		}
+	}
 
 	return {
 		update(value: T, apply: () => void, rollback: RollbackFn): Promise<OptimisticResult<T>> {
-			// Apply immediately
 			apply();
+			hasPending = true;
 			pendingValue = value;
+			pendingRollback = rollback;
 
-			// Clear previous timeout
 			if (timeoutId) {
 				clearTimeout(timeoutId);
 			}
 
 			return new Promise((resolve) => {
-				pendingResolve = resolve;
-
-				timeoutId = setTimeout(async () => {
-					if (pendingValue === null) return;
-
-					const result = await optimisticUpdate({
-						type: 'debounced_update',
-						payload: pendingValue,
-						apply: () => {}, // Already applied
-						rollback,
-						commit: () => commitFn(pendingValue as T)
-					});
-
-					pendingValue = null;
-					timeoutId = null;
-					pendingResolve?.(result);
-					pendingResolve = null;
+				pendingResolvers.push(resolve);
+				timeoutId = setTimeout(() => {
+					void runCommit();
 				}, delayMs);
 			});
 		},
@@ -527,10 +540,11 @@ export function createDebouncedOptimistic<T>(
 				clearTimeout(timeoutId);
 				timeoutId = null;
 			}
+			void runCommit();
 		},
 
 		get isPending(): boolean {
-			return pendingValue !== null;
+			return hasPending;
 		}
 	};
 }

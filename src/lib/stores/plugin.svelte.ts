@@ -486,12 +486,8 @@ function proposalToManifest(proposal: PluginProposal): PluginManifest {
 	};
 }
 
-/**
- * Register plugin contributions (commands, panels, etc.)
- */
 function registerContributions(_pluginId: string, _proposal: PluginProposal): void {
-	// This would parse the plugin and register its contributions
-	// For now, we'll just note that this is where dynamic registration happens
+	// Dynamic contribution registration is delegated to the consumer's plugin host.
 }
 
 /**

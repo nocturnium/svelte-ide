@@ -91,11 +91,18 @@ function tab(shiftKey = false) {
 	};
 }
 
+let originalHTMLElement: unknown;
+
 beforeEach(() => {
+	originalHTMLElement = (globalThis as Record<string, unknown>).HTMLElement;
 	(globalThis as Record<string, unknown>).HTMLElement = FakeElement;
 });
 afterEach(() => {
-	delete (globalThis as Record<string, unknown>).HTMLElement;
+	if (originalHTMLElement === undefined) {
+		delete (globalThis as Record<string, unknown>).HTMLElement;
+	} else {
+		(globalThis as Record<string, unknown>).HTMLElement = originalHTMLElement;
+	}
 });
 
 describe('nextTrapTarget', () => {

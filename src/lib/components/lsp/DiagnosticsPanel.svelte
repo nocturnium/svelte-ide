@@ -56,7 +56,7 @@
 	}: Props = $props();
 
 	// Flatten diagnostics with file info
-	let allDiagnostics = $derived(() => {
+	let allDiagnostics = $derived.by(() => {
 		const result: DiagnosticWithFile[] = [];
 		diagnostics.forEach((diags, uri) => {
 			const fileName = uri.split('/').pop() || uri;
@@ -79,7 +79,7 @@
 	});
 
 	// Count by severity
-	let counts = $derived(() => {
+	let counts = $derived.by(() => {
 		const result = { errors: 0, warnings: 0, info: 0, hints: 0 };
 		diagnostics.forEach((diags) => {
 			for (const diag of diags) {
@@ -136,59 +136,59 @@
 				onclick={() => setFilter(null)}
 				title="Show all"
 			>
-				All ({allDiagnostics().length})
+				All ({allDiagnostics.length})
 			</button>
 			<button
 				class="diagnostics-panel__filter diagnostics-panel__filter--error"
 				class:diagnostics-panel__filter--active={severityFilter === 1}
 				onclick={() => setFilter(1)}
 				title="Show errors"
-				disabled={counts().errors === 0}
+				disabled={counts.errors === 0}
 			>
 				<span class="diagnostics-panel__icon diagnostics-panel__icon--error">
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG icons are static string literals defined in this file, not user content -->
 					{@html errorIcon}
 				</span>
-				{counts().errors}
+				{counts.errors}
 			</button>
 			<button
 				class="diagnostics-panel__filter diagnostics-panel__filter--warning"
 				class:diagnostics-panel__filter--active={severityFilter === 2}
 				onclick={() => setFilter(2)}
 				title="Show warnings"
-				disabled={counts().warnings === 0}
+				disabled={counts.warnings === 0}
 			>
 				<span class="diagnostics-panel__icon diagnostics-panel__icon--warning">
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG icons are static string literals defined in this file, not user content -->
 					{@html warningIcon}
 				</span>
-				{counts().warnings}
+				{counts.warnings}
 			</button>
 			<button
 				class="diagnostics-panel__filter diagnostics-panel__filter--info"
 				class:diagnostics-panel__filter--active={severityFilter === 3}
 				onclick={() => setFilter(3)}
 				title="Show info"
-				disabled={counts().info === 0}
+				disabled={counts.info === 0}
 			>
 				<span class="diagnostics-panel__icon diagnostics-panel__icon--info">
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG icons are static string literals defined in this file, not user content -->
 					{@html infoIcon}
 				</span>
-				{counts().info}
+				{counts.info}
 			</button>
 		</div>
 	</div>
 
 	<div class="diagnostics-panel__list">
-		{#if allDiagnostics().length === 0}
+		{#if allDiagnostics.length === 0}
 			<div class="diagnostics-panel__empty">
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG icons are static string literals defined in this file, not user content -->
 				<span class="diagnostics-panel__empty-icon">{@html checkIcon}</span>
 				<span>No problems detected</span>
 			</div>
 		{:else}
-			{#each allDiagnostics() as diag (diag.uri + ':' + diag.range.start.line + ':' + diag.range.start.character + ':' + diag.message)}
+			{#each allDiagnostics as diag, i (`${diag.uri}:${diag.range.start.line}:${diag.range.start.character}:${diag.range.end.line}:${diag.range.end.character}:${diag.severity ?? ''}:${diag.source ?? ''}:${diag.code ?? ''}:${i}`)}
 				<button
 					class="diagnostics-panel__item diagnostics-panel__item--{getSeverityIcon(diag.severity)}"
 					onclick={() => handleDiagnosticClick(diag)}
