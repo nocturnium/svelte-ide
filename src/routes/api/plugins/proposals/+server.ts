@@ -105,22 +105,63 @@ export const GET: RequestHandler = async () => {
 	return json({ proposals });
 };
 
+const VALID_TYPES = new Set<MockProposal['type']>(['panel', 'command', 'theme', 'language']);
+const MAX_CODE_LENGTH = 64_000;
+
 export const POST: RequestHandler = async ({ request }) => {
 	seedProposals();
 
 	try {
 		const body = await request.json();
+		if (!body || typeof body !== 'object' || Array.isArray(body)) {
+			return json({ error: 'Invalid request body' }, { status: 400 });
+		}
+
+		const type: MockProposal['type'] =
+			typeof body.type === 'string' && VALID_TYPES.has(body.type as MockProposal['type'])
+				? (body.type as MockProposal['type'])
+				: 'panel';
+
+		let implementation: MockProposal['implementation'];
+		if (body.implementation !== undefined) {
+			if (
+				!body.implementation ||
+				typeof body.implementation !== 'object' ||
+				Array.isArray(body.implementation)
+			) {
+				return json({ error: 'Invalid implementation payload' }, { status: 400 });
+			}
+			const componentPath =
+				typeof body.implementation.componentPath === 'string'
+					? body.implementation.componentPath.slice(0, 256)
+					: undefined;
+			const code =
+				typeof body.implementation.code === 'string' ? body.implementation.code : undefined;
+			if (code && code.length > MAX_CODE_LENGTH) {
+				return json({ error: 'Implementation code exceeds size limit' }, { status: 413 });
+			}
+			implementation = { componentPath, code };
+		}
 
 		const proposal: MockProposal = {
 			id: `proposal-${Date.now()}`,
-			name: body.name || 'Untitled Proposal',
-			description: body.description || '',
-			type: body.type || 'panel',
+			name:
+				typeof body.name === 'string' && body.name.trim()
+					? body.name.slice(0, 120)
+					: 'Untitled Proposal',
+			description: typeof body.description === 'string' ? body.description.slice(0, 1000) : '',
+			type,
 			status: 'pending',
-			author: body.author || 'anonymous',
-			version: body.version || '0.1.0',
+			author:
+				typeof body.author === 'string' && body.author.trim()
+					? body.author.slice(0, 80)
+					: 'anonymous',
+			version:
+				typeof body.version === 'string' && body.version.trim()
+					? body.version.slice(0, 32)
+					: '0.1.0',
 			createdAt: new Date().toISOString(),
-			implementation: body.implementation
+			implementation
 		};
 
 		mockProposals.set(proposal.id, proposal);

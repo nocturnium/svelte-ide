@@ -456,9 +456,9 @@ export function triageLoad(
 				<a href={resolve('/demo')}>Demos</a>
 				<a href={resolve('/demo/editor')}>Editor</a>
 				<a href={resolve('/demo/playground')}>Playground</a>
-				<a href="https://github.com/nocturnium/svelte-ide" target="_blank" rel="noopener"
-					>GitHub ↗</a
-				>
+				<a href="https://github.com/nocturnium/svelte-ide" target="_blank" rel="noopener">
+					GitHub ↗
+				</a>
 			</nav>
 		</div>
 		<div class="footer-base">

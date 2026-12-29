@@ -20,8 +20,10 @@ import {
 // ============================================================
 
 describe('formatFileSize', () => {
-	it('should return "0 B" for zero bytes', () => {
+	it('should return "0 B" for zero, negative, or non-finite bytes', () => {
 		expect(formatFileSize(0)).toBe('0 B');
+		expect(formatFileSize(-10)).toBe('0 B');
+		expect(formatFileSize(Number.NaN)).toBe('0 B');
 	});
 
 	it('should format bytes', () => {
@@ -79,6 +81,13 @@ describe('formatRelativeTime', () => {
 	it('should return days ago for less than 7 days', () => {
 		const date = new Date('2026-03-30T12:00:00Z'); // 3 days ago
 		expect(formatRelativeTime(date)).toBe('3d ago');
+	});
+
+	it('should return formatted date for future dates instead of "just now"', () => {
+		const future = new Date('2027-04-02T12:00:00Z');
+		const result = formatRelativeTime(future);
+		expect(result).not.toBe('just now');
+		expect(result).not.toContain('ago');
 	});
 
 	it('should return formatted date for 7+ days ago', () => {
@@ -184,6 +193,12 @@ describe('formatPath', () => {
 		const result = formatPath(path, 30);
 		expect(result.length).toBeLessThanOrEqual(30);
 		expect(result).toContain('...');
+	});
+
+	it('should account for slash separators when enforcing maxLength', () => {
+		const path = 'abcde/mid/fghij.ts';
+		const result = formatPath(path, 16);
+		expect(result.length).toBeLessThanOrEqual(16);
 	});
 
 	it('should use default maxLength of 50', () => {

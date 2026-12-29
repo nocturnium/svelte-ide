@@ -6,25 +6,36 @@
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async () => {
+	let heartbeat: ReturnType<typeof setInterval> | null = null;
+	let eventTimer: ReturnType<typeof setInterval> | null = null;
+
+	const cleanup = () => {
+		if (heartbeat) {
+			clearInterval(heartbeat);
+			heartbeat = null;
+		}
+		if (eventTimer) {
+			clearInterval(eventTimer);
+			eventTimer = null;
+		}
+	};
+
 	const stream = new ReadableStream({
 		start(controller) {
-			// Send initial connection message
 			controller.enqueue(
 				`data: ${JSON.stringify({ type: 'connected', timestamp: Date.now() })}\n\n`
 			);
 
-			// Send periodic heartbeat
-			const heartbeat = setInterval(() => {
+			heartbeat = setInterval(() => {
 				try {
 					controller.enqueue(
 						`data: ${JSON.stringify({ type: 'heartbeat', timestamp: Date.now() })}\n\n`
 					);
 				} catch {
-					clearInterval(heartbeat);
+					cleanup();
 				}
 			}, 30000);
 
-			// Simulate some plugin events
 			const events = [
 				{ type: 'plugin:update', plugin: 'git-panel', status: 'updated' },
 				{ type: 'proposal:new', proposalId: 'proposal-6', name: 'New Feature' },
@@ -32,19 +43,30 @@ export const GET: RequestHandler = async () => {
 			];
 
 			let eventIndex = 0;
-			const eventTimer = setInterval(() => {
-				if (eventIndex < events.length) {
-					try {
-						controller.enqueue(
-							`data: ${JSON.stringify({ ...events[eventIndex], timestamp: Date.now() })}\n\n`
-						);
-						eventIndex++;
-					} catch {
+			eventTimer = setInterval(() => {
+				if (eventIndex >= events.length) {
+					if (eventTimer) {
 						clearInterval(eventTimer);
-						clearInterval(heartbeat);
+						eventTimer = null;
 					}
+					return;
+				}
+				try {
+					controller.enqueue(
+						`data: ${JSON.stringify({ ...events[eventIndex], timestamp: Date.now() })}\n\n`
+					);
+					eventIndex++;
+					if (eventIndex >= events.length && eventTimer) {
+						clearInterval(eventTimer);
+						eventTimer = null;
+					}
+				} catch {
+					cleanup();
 				}
 			}, 10000);
+		},
+		cancel() {
+			cleanup();
 		}
 	});
 

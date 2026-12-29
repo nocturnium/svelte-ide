@@ -690,8 +690,8 @@ export class JavaScriptTokenizer {
 	}
 
 	private tokenizeJSXTag(text: string, pos: number, _state: JSTokenizerState): Token {
-		// Simple JSX tag detection
-		const match = text.match(/^<\/?[a-zA-Z][a-zA-Z0-9.]*(?:\s+[^>]*)?\/?>/);
+		// Linear-time JSX tag pattern (single \s before [^>]* avoids quadratic backtracking).
+		const match = text.match(/^<\/?[a-zA-Z][a-zA-Z0-9.]*(?:\s[^>]*)?\/?>/);
 		if (match) {
 			return createToken('tag', match[0], pos);
 		}

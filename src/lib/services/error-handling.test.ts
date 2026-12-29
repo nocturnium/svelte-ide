@@ -340,12 +340,10 @@ describe('isRecoverableError', () => {
 		expect(isRecoverableError(err)).toBe(true);
 	});
 
-	it('should return false when no recovery options', () => {
-		// UNKNOWN actually has retry and cancel options, so it is recoverable
-		// Let's create one manually with empty options
-		const custom = createVFSError('PERMISSION_DENIED', 'test');
-		// PERMISSION_DENIED has 1 option (cancel), so still recoverable
-		expect(isRecoverableError(custom)).toBe(true);
+	it('should return false when no recovery options exist', () => {
+		const err = createVFSError('PERMISSION_DENIED', 'test');
+		err.recoveryOptions = [];
+		expect(isRecoverableError(err)).toBe(false);
 	});
 });
 

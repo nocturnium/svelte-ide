@@ -48,8 +48,9 @@ field in `package.json`.
 
 ## Development setup
 
-Requirements: **Node.js >= 18** and **npm**. (The optional Go backend needs
-**Go >= 1.23**.)
+Requirements: **Node.js >= 22.17** and **npm** for local development (SvelteKit 3,
+Vite 8, and ESLint 10 require Node 22+). The optional Go backend needs
+**Go >= 1.26** (matching `backend/go.mod`).
 
 ```bash
 git clone https://github.com/nocturnium/svelte-ide.git

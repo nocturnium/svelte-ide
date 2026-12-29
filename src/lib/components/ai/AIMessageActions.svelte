@@ -15,6 +15,15 @@
 
 	let copied = $state(false);
 	let showConfirmDelete = $state(false);
+	let copyTimer: ReturnType<typeof setTimeout> | null = null;
+	let deleteTimer: ReturnType<typeof setTimeout> | null = null;
+
+	$effect(() => {
+		return () => {
+			if (copyTimer !== null) clearTimeout(copyTimer);
+			if (deleteTimer !== null) clearTimeout(deleteTimer);
+		};
+	});
 
 	const isUser = $derived(message.role === 'user');
 
@@ -22,7 +31,11 @@
 		try {
 			await navigator.clipboard.writeText(message.content);
 			copied = true;
-			setTimeout(() => (copied = false), 2000);
+			if (copyTimer !== null) clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => {
+				copied = false;
+				copyTimer = null;
+			}, 2000);
 			onCopy?.(message);
 		} catch (err) {
 			console.error('Failed to copy:', err);
@@ -39,12 +52,19 @@
 
 	function handleDelete() {
 		if (showConfirmDelete) {
+			if (deleteTimer !== null) {
+				clearTimeout(deleteTimer);
+				deleteTimer = null;
+			}
 			onDelete?.(message);
 			showConfirmDelete = false;
 		} else {
 			showConfirmDelete = true;
-			// Auto-hide after 3 seconds
-			setTimeout(() => (showConfirmDelete = false), 3000);
+			if (deleteTimer !== null) clearTimeout(deleteTimer);
+			deleteTimer = setTimeout(() => {
+				showConfirmDelete = false;
+				deleteTimer = null;
+			}, 3000);
 		}
 	}
 

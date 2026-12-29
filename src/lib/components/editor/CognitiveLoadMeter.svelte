@@ -244,7 +244,7 @@
 		{#if highComplexityRegions.length > 0}
 			{highComplexityRegions.length}
 			{highComplexityRegions.length === 1 ? 'region' : 'regions'} at or above Moderate:
-			{#each highComplexityRegions.slice(0, 8) as region (region.startLine)}
+			{#each highComplexityRegions.slice(0, 8) as region (getComplexityRegionKey(region))}
 				{region.name || `${region.type} at line ${region.startLine + 1}`}, cognitive complexity
 				{region.cognitiveComplexity}.
 			{/each}

@@ -115,11 +115,10 @@
 	{#if activeSignature}
 		{@const parsed = parseSignatureLabel(activeSignature)}
 		<div class="signature-help__signature">
-			<code class="signature-help__label">
-				<span class="signature-help__label-before">{parsed.before}</span><span
-					class="signature-help__label-param">{parsed.param}</span
-				><span class="signature-help__label-after">{parsed.after}</span>
-			</code>
+			<!-- prettier-ignore -->
+			<code class="signature-help__label"
+				><span class="signature-help__label-before">{parsed.before}</span><span class="signature-help__label-param">{parsed.param}</span><span class="signature-help__label-after">{parsed.after}</span></code
+			>
 		</div>
 
 		{#if activeSignature.parameters && activeSignature.parameters[activeParameterIndex]}

@@ -103,7 +103,7 @@
 		tooltipInfo = info;
 		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
 		tooltipPosition = {
-			top: rect.top + window.scrollY,
+			top: rect.top,
 			left: rect.right + 8
 		};
 	}
@@ -180,25 +180,22 @@
 					<!-- Color indicator bar -->
 					<div class="git-blame-bar"></div>
 
-					<!-- Content (only show for first line of group) -->
-					{#if group.startLine === group.endLine || height >= lineHeight}
-						<div class="git-blame-content">
-							{#if info.uncommitted}
-								<span class="git-blame-uncommitted">Uncommitted</span>
-							{:else}
-								{#if config.showAuthor}
-									<span class="git-blame-author" title={info.author}>
-										{truncate(info.author, 15)}
-									</span>
-								{/if}
-								{#if config.showTimestamp}
-									<span class="git-blame-time">
-										{manager.formatTimestamp(info.timestamp)}
-									</span>
-								{/if}
+					<div class="git-blame-content">
+						{#if info.uncommitted}
+							<span class="git-blame-uncommitted">Uncommitted</span>
+						{:else}
+							{#if config.showAuthor}
+								<span class="git-blame-author" title={info.author}>
+									{truncate(info.author, 15)}
+								</span>
 							{/if}
-						</div>
-					{/if}
+							{#if config.showTimestamp}
+								<span class="git-blame-time">
+									{manager.formatTimestamp(info.timestamp)}
+								</span>
+							{/if}
+						{/if}
+					</div>
 				</div>
 			{/each}
 		{/if}

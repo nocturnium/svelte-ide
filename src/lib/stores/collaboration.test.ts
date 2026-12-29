@@ -44,7 +44,7 @@ function makeUser(id: string, overrides: Partial<TestUser> = {}): TestUser {
 	};
 }
 
-/** Minimal test config — tests use documentId; store maps it to roomId via initialize(). */
+/** Minimal test config; includes optional documentId alongside roomId. */
 interface TestConfig extends CollaborationConfig {
 	documentId?: string;
 }

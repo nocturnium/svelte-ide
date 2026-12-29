@@ -450,13 +450,14 @@ A Svelte 5 IDE component library with a **dependency-free editor core**.
 						<span class="status-item status-saved" title="No unsaved changes">Saved</span>
 					{/if}
 					<span class="status-spacer"></span>
-					<span class="status-item status-secondary" title="Cursor position"
-						>Ln {cursorLine}, Col {cursorCol}</span
-					>
+					<span class="status-item status-secondary" title="Cursor position">
+						Ln {cursorLine}, Col {cursorCol}
+					</span>
 					<span class="status-sep status-secondary" aria-hidden="true"></span>
-					<span class="status-item status-secondary" title="Lines in file"
-						>{lineCount} {lineCount === 1 ? 'line' : 'lines'}</span
-					>
+					<span class="status-item status-secondary" title="Lines in file">
+						{lineCount}
+						{lineCount === 1 ? 'line' : 'lines'}
+					</span>
 					<span class="status-sep status-secondary" aria-hidden="true"></span>
 					{#if readonly}
 						<span class="status-item status-readonly" title="File is read-only">Read-only</span>

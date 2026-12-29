@@ -101,9 +101,6 @@
 	aria-hidden="true"
 >
 	<path d={iconPath}></path>
-	{#if !isDirectory && ext}
-		<!-- Show extension badge for better recognition -->
-	{/if}
 </svg>
 
 <style>

@@ -94,8 +94,10 @@
 							e.stopPropagation();
 							onExpandFold(index);
 						}}
-						aria-label="Expand {getHiddenLineCount(index)} hidden lines">...</button
+						aria-label="Expand {getHiddenLineCount(index)} hidden lines"
 					>
+						...
+					</button>
 				{/if}
 			</div>
 		</div>

@@ -709,7 +709,10 @@ export function setLocks(locks: VFSFileLock[]): void {
 function startLockRefresh(lock: VFSFileLock): void {
 	if (!browser || typeof window === 'undefined') return;
 
-	// Refresh at 80% of TTL to ensure we don't lose the lock
+	// Replace any existing timer for this path so refreshes do not stack intervals.
+	stopLockRefresh(lock.path);
+
+	// Refresh at 80% of TTL to keep the lock alive before expiry.
 	const refreshInterval = lock.ttl * 0.8;
 
 	const intervalId = window.setInterval(async () => {

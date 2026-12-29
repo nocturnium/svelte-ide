@@ -61,7 +61,7 @@ export function createEditorFind(deps: EditorFindDeps) {
 
 	function updateMatches(): void {
 		const lines = deps.getLines();
-		if (!lines || !query) {
+		if (!query) {
 			matches = [];
 			currentIndex = -1;
 			return;

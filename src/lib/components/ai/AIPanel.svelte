@@ -163,8 +163,12 @@
 		URL.revokeObjectURL(url);
 	}
 
-	function handleCopyMessage(msg: AIMessageType) {
-		navigator.clipboard.writeText(msg.content);
+	async function handleCopyMessage(msg: AIMessageType) {
+		try {
+			await navigator.clipboard.writeText(msg.content);
+		} catch (err) {
+			console.error('Failed to copy message:', err);
+		}
 	}
 
 	function handleRetryMessage(msg: AIMessageType) {

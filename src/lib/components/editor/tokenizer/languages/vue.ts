@@ -90,6 +90,8 @@ export interface VueTokenizerState extends TokenizerState {
  */
 export class VueTokenizer implements LanguageTokenizer {
 	language = 'vue';
+	private static readonly MAX_INLINE_DEPTH = 32;
+	private inlineDepth = 0;
 	private jsTokenizer: LanguageTokenizer;
 	private tsTokenizer: LanguageTokenizer;
 	private cssTokenizer: LanguageTokenizer;
@@ -313,7 +315,16 @@ export class VueTokenizer implements LanguageTokenizer {
 					this.enterBlock(block, tagText, state);
 					const inline = line.slice(pos);
 					if (inline) {
-						tokens.push(...this.tokenizeLine(inline, 0, state).tokens);
+						if (this.inlineDepth < VueTokenizer.MAX_INLINE_DEPTH) {
+							this.inlineDepth++;
+							try {
+								tokens.push(...this.tokenizeLine(inline, 0, state).tokens);
+							} finally {
+								this.inlineDepth--;
+							}
+						} else {
+							tokens.push({ type: 'text', text: inline });
+						}
 						pos = line.length;
 					}
 				}

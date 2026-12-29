@@ -1,5 +1,7 @@
 <script module lang="ts">
 	/** A remote collaborator's caret (and optional selection) to render in the editor. */
+	import { safeCssColor } from '$lib/utils/color';
+
 	export interface RemoteCursor {
 		/** Stable id (for keying). */
 		id: string;
@@ -144,11 +146,12 @@
 		"
 	>
 		{#each cursors as c (c.id)}
+			{@const cursorColor = safeCssColor(c.color)}
 			{#if c.selection}
 				{#each selectionRects(c.selection) as r, i (i)}
 					<div
 						class="remote-cursors__selection"
-						style="top: {r.top}px; left: {r.left}px; width: {r.width}; height: {r.height}px; --rc: {c.color};"
+						style="top: {r.top}px; left: {r.left}px; width: {r.width}; height: {r.height}px; --rc: {cursorColor};"
 					></div>
 				{/each}
 			{/if}
@@ -157,13 +160,13 @@
 				class="remote-cursors__caret"
 				style="top: {yFor(c.line)}px; left: {xFor(
 					c.column
-				)}px; height: {lineHeight}px; --rc: {c.color};"
+				)}px; height: {lineHeight}px; --rc: {cursorColor};"
 			></div>
 
 			{#if showLabels}
 				<div
 					class="remote-cursors__flag"
-					style="top: {yFor(c.line)}px; left: {xFor(c.column)}px; background: {c.color};"
+					style="top: {yFor(c.line)}px; left: {xFor(c.column)}px; background: {cursorColor};"
 				>
 					{c.name}
 				</div>

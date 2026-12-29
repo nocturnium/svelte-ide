@@ -487,9 +487,9 @@ renderStatus(status);`);
 								<div class="ghost-suggestion">
 									<div class="ghost-info">
 										<span class="ghost-char">'{ghost.character}'</span>
-										<span class="ghost-pos"
-											>Line {ghost.position.line + 1}, Col {ghost.position.column}</span
-										>
+										<span class="ghost-pos">
+											Line {ghost.position.line + 1}, Col {ghost.position.column}
+										</span>
 										<span
 											class="ghost-confidence"
 											style="color: {ghost.confidence > 0.8

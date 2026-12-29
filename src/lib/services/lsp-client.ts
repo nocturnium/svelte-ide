@@ -420,6 +420,12 @@ export class LSPClient {
 			this.cleanupSocket();
 		}
 
+		for (const [_id, pending] of this.pendingRequests) {
+			clearTimeout(pending.timeout);
+			pending.reject(new Error('Connection closed'));
+		}
+		this.pendingRequests.clear();
+
 		this.setState('disconnected');
 		this.intentionalDisconnect = false;
 	}

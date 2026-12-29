@@ -1,6 +1,6 @@
 # Realtime Collaboration (CRDT)
 
-`@nocturnium/svelte-ide` ships an optional, conflict-free realtime collaboration layer built on [Yjs](https://docs.yjs.dev/). It lets multiple people (and AI agents) edit the same document at once, with character-level merge resolution, shared undo/redo, and live presence (cursors and selections). The CRDT layer is **opt-in**: it lives behind its own entry point (`@nocturnium/svelte-ide/crdt`) and behind a set of _optional_ peer dependencies, so consumers who do not need collaboration pay nothing for it. Crucially, **no collaboration server URL is baked into the library**, every `serverUrl` you see below is supplied by you at runtime, pointing at a Yjs WebSocket backend you operate.
+`@nocturnium/svelte-ide` ships an optional, conflict-free realtime collaboration layer built on [Yjs](https://docs.yjs.dev/). It lets multiple people (and AI agents) edit the same document at once, with character-level merge resolution, shared undo/redo, and live presence (cursors and selections). The CRDT layer is **opt-in**: it lives behind its own entry point (`@nocturnium/svelte-ide/crdt`) and behind a set of _optional_ peer dependencies, so consumers who do not need collaboration pay nothing for it. **No collaboration server URL is baked into the library**: every `serverUrl` you see below is supplied by you at runtime, pointing at a Yjs WebSocket backend you operate.
 
 ## Contents
 

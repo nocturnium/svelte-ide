@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, parseColor, readableTextColor, TEXT_ON_DARK, TEXT_ON_LIGHT } from './color';
+import {
+	contrastRatio,
+	parseColor,
+	readableTextColor,
+	safeCssColor,
+	TEXT_ON_DARK,
+	TEXT_ON_LIGHT
+} from './color';
 
 describe('parseColor', () => {
 	it('parses hex and rgb forms', () => {
@@ -39,5 +46,20 @@ describe('readableTextColor', () => {
 
 	it('returns null for unresolved values', () => {
 		expect(readableTextColor('var(--x)')).toBeNull();
+	});
+});
+
+describe('safeCssColor', () => {
+	it('accepts valid hex, rgb, hsl, var, and named colors', () => {
+		expect(safeCssColor('#60a5fa')).toBe('#60a5fa');
+		expect(safeCssColor('rgb(96, 165, 250)')).toBe('rgb(96, 165, 250)');
+		expect(safeCssColor('var(--ide-accent)')).toBe('var(--ide-accent)');
+		expect(safeCssColor('rebeccapurple')).toBe('rebeccapurple');
+	});
+
+	it('falls back for style-injection payloads', () => {
+		expect(safeCssColor('red; position: fixed; inset: 0', '#000')).toBe('#000');
+		expect(safeCssColor('url(https://evil.example/a.png)', '#000')).toBe('#000');
+		expect(safeCssColor('', '#000')).toBe('#000');
 	});
 });

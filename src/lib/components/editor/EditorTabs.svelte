@@ -89,8 +89,9 @@
 				onClose(tabId);
 				// The focused tab is about to disappear: hand focus to its neighbour
 				void tick().then(() => {
-					const neighbour = tabs[Math.min(index, tabs.length - 1)];
-					if (neighbour) focusAt(tabs.indexOf(neighbour));
+					if (tabs.length > 0) {
+						focusAt(Math.min(index, tabs.length - 1));
+					}
 				});
 				break;
 		}

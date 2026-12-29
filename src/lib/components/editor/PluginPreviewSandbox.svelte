@@ -404,15 +404,13 @@
 						{:else}
 							<div class="diff-view">
 								{#each currentTransform.diffs as hunk, i (i)}
-									{#if hunk.type !== 'unchanged' || true}
-										<div class="diff-line diff-line--{hunk.type}">
-											<span class="diff-line__num">{hunk.lineNumber}</span>
-											<span class="diff-line__sign"
-												>{hunk.type === 'add' ? '+' : hunk.type === 'remove' ? '-' : ' '}</span
-											>
-											<span class="diff-line__content">{hunk.content}</span>
-										</div>
-									{/if}
+									<div class="diff-line diff-line--{hunk.type}">
+										<span class="diff-line__num">{hunk.lineNumber}</span>
+										<span class="diff-line__sign">
+											{hunk.type === 'add' ? '+' : hunk.type === 'remove' ? '-' : ' '}
+										</span>
+										<span class="diff-line__content">{hunk.content}</span>
+									</div>
 								{/each}
 							</div>
 						{/if}

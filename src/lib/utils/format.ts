@@ -6,11 +6,11 @@
  * Format file size in human-readable form
  */
 export function formatFileSize(bytes: number): string {
-	if (bytes === 0) return '0 B';
+	if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
 
 	const units = ['B', 'KB', 'MB', 'GB', 'TB'];
 	const k = 1024;
-	const i = Math.floor(Math.log(bytes) / Math.log(k));
+	const i = Math.min(Math.max(0, Math.floor(Math.log(bytes) / Math.log(k))), units.length - 1);
 
 	return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${units[i]}`;
 }
@@ -21,6 +21,9 @@ export function formatFileSize(bytes: number): string {
 export function formatRelativeTime(date: Date): string {
 	const now = new Date();
 	const diffMs = now.getTime() - date.getTime();
+	if (diffMs < 0) {
+		return date.toLocaleDateString();
+	}
 	const diffSecs = Math.floor(diffMs / 1000);
 	const diffMins = Math.floor(diffSecs / 60);
 	const diffHours = Math.floor(diffMins / 60);
@@ -102,7 +105,7 @@ export function formatPath(path: string, maxLength: number = 50): string {
 	const last = parts[parts.length - 1];
 	const middle = '...';
 
-	if (first.length + last.length + middle.length >= maxLength) {
+	if (first.length + last.length + middle.length + 2 > maxLength) {
 		return '...' + last.slice(-(maxLength - 3));
 	}
 

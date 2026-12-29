@@ -140,8 +140,10 @@ export function autoSaveConversation(conversation: AIConversation & { starred?: 
 	}
 
 	saveTimer = setTimeout(() => {
-		saveConversation(conversation);
 		saveTimer = null;
+		void saveConversation(conversation).catch((err) => {
+			console.error('Failed to auto-save conversation:', err);
+		});
 	}, config.autoSaveDebounceMs);
 }
 
@@ -358,10 +360,12 @@ export async function pruneOldConversations(): Promise<number> {
 		return 0;
 	}
 
-	// Sort by updatedAt and keep starred ones
-	const toDelete = conversations
-		.filter((c) => !(c as AIConversation & { starred?: boolean }).starred)
-		.slice(config.maxConversations);
+	const isStarred = (c: AIConversation) =>
+		Boolean((c as AIConversation & { starred?: boolean }).starred);
+	const starredCount = conversations.filter(isStarred).length;
+	const keepUnstarred = Math.max(0, config.maxConversations - starredCount);
+
+	const toDelete = conversations.filter((c) => !isStarred(c)).slice(keepUnstarred);
 
 	for (const conv of toDelete) {
 		await deleteConversation(conv.id);

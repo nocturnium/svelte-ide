@@ -55,3 +55,16 @@ export function readableTextColor(background: string): string | null {
 	const white = parseColor(TEXT_ON_DARK)!;
 	return contrastRatio(rgb, night) >= contrastRatio(rgb, white) ? TEXT_ON_LIGHT : TEXT_ON_DARK;
 }
+
+const SAFE_CSS_COLOR =
+	/^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|rgba|hsl|hsla)\(\s*[0-9.%\s,/+-]+\)|var\(\s*--[a-zA-Z0-9_-]+\s*\)|[a-zA-Z]{3,20})$/i;
+
+/**
+ * Validate a CSS color value before interpolating it into an inline style attribute.
+ * Returns `fallback` when the value does not match a safe color grammar.
+ */
+export function safeCssColor(input: string | undefined | null, fallback = '#60a5fa'): string {
+	if (!input) return fallback;
+	const trimmed = input.trim();
+	return SAFE_CSS_COLOR.test(trimmed) ? trimmed : fallback;
+}

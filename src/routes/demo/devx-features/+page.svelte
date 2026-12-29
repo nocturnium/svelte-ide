@@ -530,15 +530,15 @@ ${'<'}/script>
 					<div class="diff-summary">
 						<h5>Changes Summary</h5>
 						<div class="summary-stats">
-							<span class="stat stat--add"
-								>+{diffChanges.filter((c) => c.type === 'added').length} added</span
-							>
-							<span class="stat stat--mod"
-								>~{diffChanges.filter((c) => c.type === 'modified').length} modified</span
-							>
-							<span class="stat stat--del"
-								>-{diffChanges.filter((c) => c.type === 'removed').length} removed</span
-							>
+							<span class="stat stat--add">
+								+{diffChanges.filter((c) => c.type === 'added').length} added
+							</span>
+							<span class="stat stat--mod">
+								~{diffChanges.filter((c) => c.type === 'modified').length} modified
+							</span>
+							<span class="stat stat--del">
+								-{diffChanges.filter((c) => c.type === 'removed').length} removed
+							</span>
 						</div>
 					</div>
 				</div>

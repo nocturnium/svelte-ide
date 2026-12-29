@@ -1,6 +1,6 @@
 # Plugin System
 
-`@nocturnium/svelte-ide` ships a **proposal-based** plugin system: extensions are not loaded from disk or a registry, they are _proposed_, reviewed, tested, and gradually rolled out before they ever run in front of a user. The library provides the client-side pieces, a reactive store that tracks proposal lifecycle, a loader for server-rendered plugin components, and small helpers for declaring plugin metadata. It deliberately ships **no backend**. You bring your own _plugin host_: an HTTP + Server-Sent-Events service that stores proposals, runs reviews/tests, and serves compiled plugin artifacts. Everything in this guide talks to that host over a small, fully configurable contract.
+`@nocturnium/svelte-ide` ships a **proposal-based** plugin system where extensions are _proposed_, reviewed, tested, and gradually rolled out before running in front of users. The library provides the client-side pieces: a reactive store that tracks proposal lifecycle, a loader for server-rendered plugin components, and helpers for declaring plugin metadata. It ships **no backend**. You bring your own _plugin host_: an HTTP + Server-Sent-Events service that stores proposals, runs reviews/tests, and serves compiled plugin artifacts. Everything in this guide talks to that host over a small, configurable contract.
 
 ---
 
@@ -30,7 +30,7 @@ These nine states are the `PluginStatus` union:
 
 Only `deployed` proposals can be loaded into the running editor (see [`loadPlugin`](#loading-and-unloading-deployed-plugins)).
 
-> The library is the _thin client_ of this system. Who may submit, who votes, what "approved" requires, and how rollout works are all decisions your host makes. The client simply renders proposals, opens an event stream, and POSTs the three user-driven transitions.
+> The library is the _thin client_ of this system. Who may submit, who votes, what "approved" requires, and how rollout works are all decisions your host makes. The client renders proposals, opens an event stream, and POSTs the three user-driven transitions.
 
 ---
 
@@ -404,7 +404,7 @@ comes back, never trust the code itself.
 
 ## Declaring plugin metadata
 
-Three identity helpers give you typed, no-op wrappers for authoring manifests and contributions. They simply return their argument with the right type, handy for `definePlugin`-style authoring with autocompletion. Import them from the `plugins` entry point:
+Three identity helpers give you typed, no-op wrappers for authoring manifests and contributions. They return their argument with the right type for `definePlugin`-style authoring with autocompletion. Import them from the `plugins` entry point:
 
 ```ts
 import { definePlugin, defineCommand, definePanel } from '@nocturnium/svelte-ide/plugins';

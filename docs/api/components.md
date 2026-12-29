@@ -19,7 +19,7 @@ See [Getting Started](../getting-started.md) for first-run setup and [Theming](.
 
 ## Importing components
 
-Every component except `CollaborativeEditor` and the three AI components noted below is re-exported from the package root, so the simplest import is:
+Stable core components (Core, Editor, primary AI, LSP, and Layout) are exported from both the package root (`@nocturnium/svelte-ide`) and their domain subpaths. Experimental and backend-dependent component groups (`Agents`, `VFS`, `Plugins`), `CollaborativeEditor` (`./crdt`), and the three lower-level AI sub-components noted below are exported from their dedicated subpaths only:
 
 ```svelte
 <script>
@@ -66,21 +66,21 @@ Foundational, framework-agnostic UI primitives used throughout the library and s
 </script>
 ```
 
-| Component          | Description                                              | Stability       |
-| ------------------ | -------------------------------------------------------- | --------------- |
-| `Button`           | Themeable button primitive.                              | `@public`       |
-| `Icon`             | Inline icon renderer.                                    | `@public`       |
-| `Input`            | Single-line text input primitive.                        | `@experimental` |
-| `Textarea`         | Multi-line text input primitive.                         | `@experimental` |
-| `Tooltip`          | Hover/focus tooltip wrapper.                             | `@experimental` |
-| `Kbd`              | Keyboard-key label for shortcut hints.                   | `@experimental` |
-| `Badge`            | Small status/count badge.                                | `@experimental` |
-| `Spinner`          | Loading spinner indicator.                               | `@experimental` |
-| `Avatar`           | User/agent avatar.                                       | `@experimental` |
-| `ContextMenu`      | Right-click / contextual menu.                           | `@experimental` |
-| `ResizeHandle`     | Draggable handle for resizing panes.                     | `@public`       |
-| `ErrorBoundary`    | Catches and renders fallback UI for child render errors. | `@experimental` |
-| `ConnectionStatus` | Visual indicator of a connection's online/offline state. | `@experimental` |
+| Component          | Description                                              | Stability |
+| ------------------ | -------------------------------------------------------- | --------- |
+| `Button`           | Themeable button primitive.                              | `@public` |
+| `Icon`             | Inline icon renderer.                                    | `@public` |
+| `Input`            | Single-line text input primitive.                        | `@public` |
+| `Textarea`         | Multi-line text input primitive.                         | `@public` |
+| `Tooltip`          | Hover/focus tooltip wrapper.                             | `@public` |
+| `Kbd`              | Keyboard-key label for shortcut hints.                   | `@public` |
+| `Badge`            | Small status/count badge.                                | `@public` |
+| `Spinner`          | Loading spinner indicator.                               | `@public` |
+| `Avatar`           | User/agent avatar.                                       | `@public` |
+| `ContextMenu`      | Right-click / contextual menu.                           | `@public` |
+| `ResizeHandle`     | Draggable handle for resizing panes.                     | `@public` |
+| `ErrorBoundary`    | Catches and renders fallback UI for child render errors. | `@public` |
+| `ConnectionStatus` | Visual indicator of a connection's online/offline state. | `@public` |
 
 ---
 
@@ -101,10 +101,14 @@ The custom-built code editor and its surrounding chrome (tabs, panes, file tree,
 | `Editor`              | High-level code editor component.                                                                             | `@public`       |
 | `CustomEditor`        | Low-level editor with full keyboard/mouse handling and multi-cursor.                                          | `@public`       |
 | `CollaborativeEditor` | Editor wired for CRDT realtime collaboration (requires Yjs peers). Import from `@nocturnium/svelte-ide/crdt`. | `@experimental` |
-| `EditorTabs`          | Tab bar for switching between open editor buffers.                                                            | `@experimental` |
+| `EditorTabs`          | Tab bar for switching between open editor buffers.                                                            | `@public`       |
 | `EditorPane`          | Container that hosts an editor (and its tabs) as a pane.                                                      | `@public`       |
-| `FileIcon`            | File-type icon derived from a filename/extension.                                                             | `@experimental` |
+| `FileIcon`            | File-type icon derived from a filename/extension.                                                             | `@public`       |
 | `FileExplorer`        | File-tree sidebar with optional Git change status.                                                            | `@public`       |
+| `ComplexityLayer`     | Inline cognitive-complexity gutter/overlay markers.                                                           | `@public`       |
+| `ComplexityHeatLayer` | Background complexity heat-band veil overlay.                                                                 | `@public`       |
+| `ComplexityLegend`    | Legend explaining the cognitive-complexity bands.                                                             | `@public`       |
+| `CognitiveLoadMeter`  | Status-bar meter and screen-reader summary of cognitive complexity.                                           | `@public`       |
 
 > `FileExplorer` also exports two associated types from the same module: `FileChangeStatus` (`@public`) and `GitFileStatus` (`@experimental`). The editor domain barrel additionally re-exports editor-core utilities, theme helpers, language config, and tokenizer functions; those are documented under [Types & Utils](./types-and-utils.md), not here.
 
@@ -127,11 +131,11 @@ Components for an in-editor AI assistant: a chat panel, message rendering, tool-
 | Component            | Description                                                              | Stability       | Notes                                                |
 | -------------------- | ------------------------------------------------------------------------ | --------------- | ---------------------------------------------------- |
 | `AIPanel`            | Full AI assistant chat panel.                                            | `@public`       |                                                      |
-| `AIMessage`          | Renders a single AI/user chat message.                                   | `@experimental` |                                                      |
-| `AIToolCallDisplay`  | Renders an AI tool/function call and its result.                         | `@experimental` |                                                      |
-| `AIEditPreview`      | Preview of a proposed AI code edit before applying.                      | `@experimental` |                                                      |
-| `AIInlineEdit`       | Inline AI edit affordance within the editor.                             | `@experimental` |                                                      |
-| `AISuggestionWidget` | Floating widget surfacing an AI suggestion.                              | `@experimental` |                                                      |
+| `AIMessage`          | Renders a single AI/user chat message.                                   | `@public`       |                                                      |
+| `AIToolCallDisplay`  | Renders an AI tool/function call and its result.                         | `@public`       |                                                      |
+| `AIEditPreview`      | Preview of a proposed AI code edit before applying.                      | `@public`       |                                                      |
+| `AIInlineEdit`       | Inline AI edit affordance within the editor.                             | `@public`       |                                                      |
+| `AISuggestionWidget` | Floating widget surfacing an AI suggestion.                              | `@public`       |                                                      |
 | `AIMessageContent`   | Sanitized message body renderer (escapes HTML, whitelists link schemes). | `@experimental` | Subpath only, `@nocturnium/svelte-ide/components/ai` |
 | `AIMessageActions`   | Action toolbar (copy, retry, etc.) for a message.                        | `@experimental` | Subpath only, `@nocturnium/svelte-ide/components/ai` |
 | `AIConversationList` | List/switcher of AI conversations.                                       | `@experimental` | Subpath only, `@nocturnium/svelte-ide/components/ai` |
@@ -160,14 +164,14 @@ Language Server Protocol UI: an LSP-aware editor plus the floating widgets for c
 </script>
 ```
 
-| Component             | Description                                                      | Stability       |
-| --------------------- | ---------------------------------------------------------------- | --------------- |
-| `LSPEditor`           | Editor integrated with an LSP client for live language features. | `@public`       |
-| `AutocompleteWidget`  | Dropdown for LSP completion items.                               | `@experimental` |
-| `HoverTooltip`        | Tooltip showing LSP hover information.                           | `@experimental` |
-| `SignatureHelpWidget` | Popup showing LSP signature/parameter help.                      | `@experimental` |
-| `DiagnosticsPanel`    | Panel listing LSP diagnostics for the workspace/file.            | `@experimental` |
-| `DiagnosticMarker`    | Inline marker for a single LSP diagnostic.                       | `@experimental` |
+| Component             | Description                                                      | Stability |
+| --------------------- | ---------------------------------------------------------------- | --------- |
+| `LSPEditor`           | Editor integrated with an LSP client for live language features. | `@public` |
+| `AutocompleteWidget`  | Dropdown for LSP completion items.                               | `@public` |
+| `HoverTooltip`        | Tooltip showing LSP hover information.                           | `@public` |
+| `SignatureHelpWidget` | Popup showing LSP signature/parameter help.                      | `@public` |
+| `DiagnosticsPanel`    | Panel listing LSP diagnostics for the workspace/file.            | `@public` |
+| `DiagnosticMarker`    | Inline marker for a single LSP diagnostic.                       | `@public` |
 
 Related: [LSP guide](../guides/lsp.md), [Services reference](./services.md) for `createLSPClient` / `LSPClient`, and the low-level [LSP Integration doc](../LSP_INTEGRATION.md).
 
@@ -175,7 +179,7 @@ Related: [LSP guide](../guides/lsp.md), [Services reference](./services.md) for 
 
 ## Agents
 
-UI for collaborating-agent presence: avatars, an activity feed, a presence bar, and remote cursors. Import from the root or from `@nocturnium/svelte-ide/components/agents`.
+UI for collaborating-agent presence: avatars, an activity feed, a presence bar, and remote cursors. Subpath-only: import from `@nocturnium/svelte-ide/components/agents`.
 
 ```svelte
 <script>
@@ -196,7 +200,7 @@ Related guide: [AI and Agents](../guides/ai-and-agents.md).
 
 ## VFS
 
-Virtual-filesystem UI for file locking and conflict resolution. These coordinate with a VFS backend (see [Services](./services.md)). Import from the root or from `@nocturnium/svelte-ide/components/vfs`.
+Virtual-filesystem UI for file locking and conflict resolution. These coordinate with a VFS backend (see [Services](./services.md)). Subpath-only: import from `@nocturnium/svelte-ide/components/vfs`.
 
 ```svelte
 <script>
@@ -217,7 +221,7 @@ Related: [Services reference](./services.md) for the VFS client.
 
 ## Plugins
 
-UI for the proposal-based plugin lifecycle: a management panel, plugin cards, a proposal form, and status badges. These drive a consumer-provided plugin backend. Import from the root or from `@nocturnium/svelte-ide/components/plugins`.
+UI for the proposal-based plugin lifecycle: a management panel, plugin cards, a proposal form, and status badges. These drive a consumer-provided plugin backend. Subpath-only: import from `@nocturnium/svelte-ide/components/plugins`.
 
 ```svelte
 <script>

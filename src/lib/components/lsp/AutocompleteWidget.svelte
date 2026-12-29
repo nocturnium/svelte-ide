@@ -194,7 +194,7 @@
 			<button
 				class="autocomplete-widget__item"
 				class:autocomplete-widget__item--selected={i === selectedIndex}
-				class:autocomplete-widget__item--deprecated={item.tags?.includes(2)}
+				class:autocomplete-widget__item--deprecated={item.tags?.includes(1)}
 				role="option"
 				aria-selected={i === selectedIndex}
 				onclick={() => handleItemClick(item, i)}

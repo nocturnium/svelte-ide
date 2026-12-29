@@ -7,6 +7,7 @@
 	 * and participant avatars.
 	 */
 
+	import { safeCssColor } from '$lib/utils/color';
 	import type { ConflictZone } from './core/conflict-predictor';
 
 	interface Props {
@@ -75,7 +76,7 @@
 		hoveredZone = zone;
 		const rect = (event.target as HTMLElement).getBoundingClientRect();
 		tooltipPosition = {
-			top: rect.top + window.scrollY,
+			top: rect.top,
 			left: rect.right + 8
 		};
 	}
@@ -154,7 +155,7 @@
 								class="conflict-zone__avatar"
 								class:conflict-zone__avatar--ai={participant.isAI}
 								style="
-									background: {participant.color};
+									background: {safeCssColor(participant.color)};
 									z-index: {10 - i};
 								"
 								title={participant.userName}
@@ -211,7 +212,10 @@
 			<div class="conflict-tooltip__participants">
 				{#each hoveredZone.participants as participant (participant.userId)}
 					<div class="conflict-tooltip__participant">
-						<span class="conflict-tooltip__dot" style="background: {participant.color}"></span>
+						<span
+							class="conflict-tooltip__dot"
+							style="background: {safeCssColor(participant.color)}"
+						></span>
 						<span class="conflict-tooltip__name">
 							{participant.userName}
 							{#if participant.isAI}

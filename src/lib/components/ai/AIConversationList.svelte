@@ -29,10 +29,10 @@
 	let menuOpenId = $state<string | null>(null);
 	let menuRef = $state<HTMLDivElement | null>(null);
 
-	// Close menu when clicking outside
 	onMount(() => {
 		function handleClickOutside(event: MouseEvent) {
-			if (menuOpenId && menuRef && !menuRef.contains(event.target as Node)) {
+			const target = event.target as HTMLElement | null;
+			if (menuOpenId && menuRef && target && !menuRef.contains(target)) {
 				menuOpenId = null;
 			}
 		}
@@ -52,11 +52,9 @@
 		};
 	});
 
-	// Filter conversations
-	const filteredConversations = $derived(() => {
+	const filteredConversations = $derived.by(() => {
 		let result = conversations;
 
-		// Apply text search
 		if (searchQuery) {
 			const query = searchQuery.toLowerCase();
 			result = result.filter(
@@ -151,9 +149,8 @@
 		</button>
 	</div>
 
-	<!-- Conversation Items -->
 	<div class="list-items">
-		{#each filteredConversations() as conv (conv.id)}
+		{#each filteredConversations as conv (conv.id)}
 			<div
 				class="conversation-item"
 				class:active={conv.id === activeId}
@@ -184,8 +181,7 @@
 						</div>
 					</button>
 
-					<!-- Actions menu -->
-					<div class="item-actions" bind:this={menuRef}>
+					<div class="item-actions">
 						<button
 							class="action-trigger"
 							onclick={(e) => {
@@ -200,7 +196,12 @@
 						</button>
 
 						{#if menuOpenId === conv.id}
-							<div class="action-menu" role="menu" aria-label="Conversation actions">
+							<div
+								class="action-menu"
+								role="menu"
+								aria-label="Conversation actions"
+								bind:this={menuRef}
+							>
 								{#if onStar}
 									<button
 										role="menuitem"

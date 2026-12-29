@@ -299,8 +299,11 @@ export async function executeMockToolCall(
 	const cfg = { ...DEFAULT_CONFIG, ...config };
 	const start = Date.now();
 
-	// Simulate execution time
-	await sleep(500 + Math.random() * 1000);
+	const delay =
+		config.responseDelay !== undefined ? config.responseDelay : 500 + Math.random() * 1000;
+	if (delay > 0) {
+		await sleep(delay);
+	}
 
 	if (cfg.simulateErrors && Math.random() < cfg.errorRate!) {
 		throw new Error(`Tool execution failed: ${toolCall.name}`);

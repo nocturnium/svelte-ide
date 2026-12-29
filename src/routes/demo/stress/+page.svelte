@@ -144,15 +144,15 @@
 
 		<div class="metrics" aria-label="Live editor stress metrics">
 			<div class="metric">
-				<span class="metric__value" data-testid="stress-line-count"
-					>{formatNumber(selectedLineCount)}</span
-				>
+				<span class="metric__value" data-testid="stress-line-count">
+					{formatNumber(selectedLineCount)}
+				</span>
 				<span class="metric__label">total lines</span>
 			</div>
 			<div class="metric">
-				<span class="metric__value" data-testid="stress-rendered-line-count"
-					>{renderedLineNodes}</span
-				>
+				<span class="metric__value" data-testid="stress-rendered-line-count">
+					{renderedLineNodes}
+				</span>
 				<span class="metric__label">rendered .custom-editor__line nodes</span>
 			</div>
 			<div class="metric">

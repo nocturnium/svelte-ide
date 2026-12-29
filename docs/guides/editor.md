@@ -22,7 +22,7 @@ There are two components, and the distinction matters:
 | Surface area | Small, curated prop set                      | Every feature flag                                                                                                |
 | Use when     | You want a code editor and sensible defaults | You need folding flags, multi-cursor limits, complexity highlighting, AI-presence layers, or per-cursor callbacks |
 
-`Editor` simply wraps `CustomEditor`, forwarding `content`, `language`, `readonly`, `preferences`, `onChange`, `onCursorChange`, and `onSave`, and applying the `.ide-editor` container. It is the recommended entry point; start here and reach for `CustomEditor` only when you need a prop that `Editor` does not surface.
+`Editor` wraps `CustomEditor`, forwarding `content`, `language`, `readonly`, `preferences`, `onChange`, `onCursorChange`, and `onSave`, and applying the `.ide-editor` container. It is the recommended entry point; start here and reach for `CustomEditor` only when you need a prop that `Editor` does not surface.
 
 Both are exported from the package root and from the `./components/editor` subpath:
 
@@ -189,7 +189,7 @@ The constant is exported as `DEFAULT_EDITOR_PREFERENCES` if you want to start fr
 </div>
 ```
 
-The `EditorPreferences` **type** is available from the package root and from the `./types` subpath. The runtime constant `DEFAULT_EDITOR_PREFERENCES` is a value, so import it from the `./types` subpath (`@nocturnium/svelte-ide/types`) as shown above, the package root re-exports editor types only, not this value. See [Types and utils](../api/types-and-utils.md).
+Both the `EditorPreferences` type and the runtime constant `DEFAULT_EDITOR_PREFERENCES` are exported from the package root (`@nocturnium/svelte-ide`) and from `@nocturnium/svelte-ide/types`. See [Types and utils](../api/types-and-utils.md).
 
 ---
 
@@ -611,7 +611,7 @@ because a single number would flatter it:
 
 When you need more than an approximation, supply a provider. It runs _after_ the
 built-in result is already on screen, so typing is never blocked and a slow or
-failing provider simply leaves the built-in reading in place.
+failing provider leaves the built-in reading in place.
 
 ```ts
 import { createOllamaComplexityProvider } from '@nocturnium/svelte-ide';
@@ -907,9 +907,8 @@ Python's differ), and comprehension `if` and `case` guards; there is no citable
 SonarSource rule for either, so a corpus entry would invent an answer and then
 agree with itself.
 
-Go `select` and Python `for...else` ARE both scored. They were listed here as
-excluded while the code scored them, which is a documentation defect rather than a
-metric one; the decisions table above now records what happens and why.
+Go `select` and Python `for...else` are both scored. The decisions table above
+records what happens and why.
 
 ### Building a provider chain
 

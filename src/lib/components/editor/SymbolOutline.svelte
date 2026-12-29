@@ -177,33 +177,38 @@
 		}
 	});
 
-	/**
-	 * Toggle symbol collapse state
-	 */
+	let collapsedOverride = $state<boolean | null>(null);
+
 	function toggleCollapse(symbol: DocumentSymbol) {
-		if (collapsedIds.has(symbol.id)) {
+		const currentlyCollapsed = isCollapsed(symbol);
+		if (defaultCollapsed && collapsedOverride !== false) {
+			if (currentlyCollapsed) {
+				collapsedIds.add(`expanded-${symbol.id}`);
+				collapsedIds.delete(symbol.id);
+			} else {
+				collapsedIds.delete(`expanded-${symbol.id}`);
+				collapsedIds.add(symbol.id);
+			}
+			return;
+		}
+		if (currentlyCollapsed) {
 			collapsedIds.delete(symbol.id);
 		} else {
 			collapsedIds.add(symbol.id);
 		}
 	}
 
-	/**
-	 * Check if symbol is collapsed
-	 */
 	function isCollapsed(symbol: DocumentSymbol): boolean {
 		if (effectiveFilter) return false;
-		if (defaultCollapsed && !collapsedIds.has(`expanded-${symbol.id}`)) {
-			return !collapsedIds.has(symbol.id) ? true : false;
+		if (collapsedOverride === false) return collapsedIds.has(symbol.id);
+		if (defaultCollapsed) {
+			if (collapsedIds.has(symbol.id)) return true;
+			return !collapsedIds.has(`expanded-${symbol.id}`);
 		}
 		return collapsedIds.has(symbol.id);
 	}
 
-	/**
-	 * Handle symbol click
-	 */
 	function handleSymbolClick(symbol: DocumentSymbol, event: MouseEvent) {
-		// If clicking on expand chevron, toggle collapse
 		if ((event.target as HTMLElement).closest('.symbol-chevron')) {
 			toggleCollapse(symbol);
 			return;
@@ -212,18 +217,14 @@
 		onNavigate?.(symbol);
 	}
 
-	/**
-	 * Expand all symbols
-	 */
 	function expandAll() {
 		collapsedIds.clear();
+		collapsedOverride = false;
 	}
 
-	/**
-	 * Collapse all symbols
-	 */
 	function collapseAll() {
 		collapsedIds.clear();
+		collapsedOverride = null;
 		function collectIds(syms: DocumentSymbol[]) {
 			for (const s of syms) {
 				if (s.children && s.children.length > 0) {

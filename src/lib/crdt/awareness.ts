@@ -46,11 +46,11 @@ export function createAwarenessProtocol(
 	const shouldDestroyAwareness = options.destroyAwareness ?? !ownsAwareness;
 	const userChangeCallbacks = new Set<(users: AwarenessUser[]) => void>();
 
-	// Track awareness changes
-	awareness.on('change', () => {
+	const handleAwarenessChange = () => {
 		const users = getUsers();
 		userChangeCallbacks.forEach((cb) => cb(users));
-	});
+	};
+	awareness.on('change', handleAwarenessChange);
 
 	function getLocalState(): AwarenessState | null {
 		return awareness.getLocalState() as AwarenessState | null;
@@ -137,6 +137,7 @@ export function createAwarenessProtocol(
 		},
 
 		destroy(): void {
+			awareness.off('change', handleAwarenessChange);
 			if (shouldDestroyAwareness) {
 				awareness.destroy();
 			}

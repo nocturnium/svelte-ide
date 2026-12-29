@@ -55,8 +55,10 @@
 		<span
 			class="custom-editor__line-number"
 			data-cursor-type="default"
-			style="cursor: default !important;">{lineIndex + 1}</span
+			style="cursor: default !important;"
 		>
+			{lineIndex + 1}
+		</span>
 	</div>
 {/if}
 

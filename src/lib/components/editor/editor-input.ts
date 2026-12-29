@@ -420,30 +420,17 @@ export function createEditorInput(deps: EditorInputDeps) {
 				selectAllOccurrences(editorState);
 				return;
 			}
-
-			// Ctrl+S to save
-			if (isMod && e.key === 's') {
-				e.preventDefault();
-				if (deps.onSave) {
-					deps.onSave();
-				}
-				return;
-			}
 		}
 
-		// Let keyboard handler process it
-		const handled = deps.getKeyboardHandler().handleKeyDown(e, deps.isReadonly());
-
-		if (
-			!handled &&
-			!deps.isReadonly() &&
-			e.key.length === 1 &&
-			!e.ctrlKey &&
-			!e.metaKey &&
-			!e.altKey
-		) {
-			// Regular character input - handled by input event
+		// Ctrl+S / Cmd+S to save regardless of multi-cursor mode
+		if (isMod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+			e.preventDefault();
+			deps.onSave?.();
+			return;
 		}
+
+		// Let keyboard handler process remaining shortcuts
+		deps.getKeyboardHandler().handleKeyDown(e, deps.isReadonly());
 	}
 
 	// ------------------------------------------------------------------

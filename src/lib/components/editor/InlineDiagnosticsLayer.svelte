@@ -15,6 +15,7 @@
 		DiagnosticSeverity,
 		DiagnosticFix
 	} from './core/diagnostics';
+	import { safeUrl } from '$lib/utils/safe-markdown';
 	import { getSeverityIcon, getSeverityColor } from './core/diagnostics';
 
 	interface Props {
@@ -128,10 +129,25 @@
 		})
 	);
 
-	/**
-	 * Handle mouse enter on diagnostic
-	 */
+	let hideTimer: ReturnType<typeof setTimeout> | null = null;
+
+	function clearHideTimer() {
+		if (hideTimer !== null) {
+			clearTimeout(hideTimer);
+			hideTimer = null;
+		}
+	}
+
+	$effect(() => () => clearHideTimer());
+
+	function safeHttpUrl(url: string | undefined): string | null {
+		if (!url) return null;
+		const validated = safeUrl(url);
+		return validated && /^https?:\/\//i.test(validated) ? validated : null;
+	}
+
 	function handleMouseEnter(diagnostic: Diagnostic, event: MouseEvent | FocusEvent) {
+		clearHideTimer();
 		hoveredDiagnostic = diagnostic;
 		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
 		tooltipPosition = {
@@ -141,38 +157,29 @@
 		showTooltip = true;
 	}
 
-	/**
-	 * Handle mouse leave
-	 */
 	function handleMouseLeave() {
-		showTooltip = false;
-		// Delay clearing to allow tooltip interaction
-		setTimeout(() => {
-			if (!showTooltip) {
-				hoveredDiagnostic = null;
-			}
-		}, 100);
+		clearHideTimer();
+		// Delay hiding so the pointer can move into the tooltip and click fix buttons.
+		hideTimer = setTimeout(() => {
+			showTooltip = false;
+			hoveredDiagnostic = null;
+			hideTimer = null;
+		}, 120);
 	}
 
-	/**
-	 * Handle tooltip mouse enter (keep tooltip open)
-	 */
 	function handleTooltipEnter() {
+		clearHideTimer();
 		showTooltip = true;
 	}
 
-	/**
-	 * Handle tooltip mouse leave
-	 */
 	function handleTooltipLeave() {
+		clearHideTimer();
 		showTooltip = false;
 		hoveredDiagnostic = null;
 	}
 
-	/**
-	 * Handle fix click
-	 */
 	function handleFixClick(diagnostic: Diagnostic, fix: DiagnosticFix) {
+		clearHideTimer();
 		onApplyFix?.(diagnostic, fix);
 		showTooltip = false;
 		hoveredDiagnostic = null;
@@ -297,10 +304,11 @@
 				</span>
 				<span class="tooltip-source">{hoveredDiagnostic.source}</span>
 				{#if hoveredDiagnostic.code}
+					{@const safeCodeUrl = safeHttpUrl(hoveredDiagnostic.codeUrl)}
 					<span class="tooltip-code">
-						{#if hoveredDiagnostic.codeUrl}
-							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- codeUrl is an external URL from diagnostic data, not a local app path -->
-							<a href={hoveredDiagnostic.codeUrl} target="_blank" rel="noopener">
+						{#if safeCodeUrl}
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- validated external http(s) URL from diagnostic data -->
+							<a href={safeCodeUrl} target="_blank" rel="noopener noreferrer">
 								{hoveredDiagnostic.code}
 							</a>
 						{:else}

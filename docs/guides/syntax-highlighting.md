@@ -26,23 +26,42 @@ See [Theming](../theming.md) for the full token reference and how to override co
 
 ## Supported languages
 
-The tokenizer resolves a language name (or file extension) to a canonical id, then builds a dedicated tokenizer for it. The canonical ids with real, syntax-aware tokenizers are:
+The tokenizer resolves a language name (or file extension) to a canonical id, then builds a dedicated tokenizer for it. There are 31 canonical languages with syntax-aware tokenizers, plus `plaintext`:
 
-| Canonical id | Display name     | Highlights                                                                |
-| ------------ | ---------------- | ------------------------------------------------------------------------- |
-| `javascript` | JavaScript       | keywords, strings, template literals, regex, numbers, functions, comments |
-| `typescript` | TypeScript       | everything in JavaScript plus type syntax                                 |
-| `jsx`        | JavaScript React | JavaScript plus JSX tags                                                  |
-| `tsx`        | TypeScript React | TypeScript plus JSX tags                                                  |
-| `html`       | HTML             | tags, attributes, attribute values, comments                              |
-| `xml`        | XML              | tags, attributes, values (used for SVG, RSS, etc.)                        |
-| `css`        | CSS              | selectors, properties, values, comments                                   |
-| `json`       | JSON             | keys, strings, numbers, booleans, null                                    |
-| `python`     | Python           | keywords, strings, f-strings, numbers, comments                           |
-| `go`         | Go               | keywords, strings, numbers, types, comments                               |
-| `markdown`   | Markdown         | headings, bold/italic, links, code, quotes, lists                         |
-| `svelte`     | Svelte           | HTML plus `{...}` template expressions and `<script>`/`<style>` blocks    |
-| `plaintext`  | Plain Text       | no highlighting (every line is a single `text` token)                     |
+| Canonical id | Display name     | Highlights                                                                 |
+| ------------ | ---------------- | -------------------------------------------------------------------------- |
+| `javascript` | JavaScript       | keywords, strings, template literals, regex, numbers, functions, comments  |
+| `typescript` | TypeScript       | everything in JavaScript plus type syntax                                  |
+| `jsx`        | JavaScript React | JavaScript plus JSX tags                                                   |
+| `tsx`        | TypeScript React | TypeScript plus JSX tags                                                   |
+| `html`       | HTML             | tags, attributes, attribute values, comments                               |
+| `xml`        | XML              | tags, attributes, values (used for SVG, RSS, etc.)                         |
+| `css`        | CSS              | selectors, properties, values, comments                                    |
+| `json`       | JSON             | keys, strings, numbers, booleans, null                                     |
+| `python`     | Python           | keywords, strings, f-strings, numbers, comments                            |
+| `go`         | Go               | keywords, strings, numbers, types, comments                                |
+| `markdown`   | Markdown         | headings, bold/italic, links, code, quotes, lists                          |
+| `svelte`     | Svelte           | HTML plus `{...}` template expressions and `<script>`/`<style>` blocks     |
+| `rust`       | Rust             | keywords, lifetimes, macros, raw strings, attributes, numbers, comments    |
+| `java`       | Java             | keywords, annotations, types, strings, text blocks, numbers, comments      |
+| `cpp`        | C / C++          | keywords, preprocessor directives, templates, strings, numbers, comments   |
+| `csharp`     | C#               | keywords, attributes, interpolated/verbatim strings, types, comments       |
+| `kotlin`     | Kotlin           | keywords, annotations, string templates, types, numbers, comments          |
+| `scala`      | Scala            | keywords, annotations, interpolated strings, symbols, types, comments      |
+| `swift`      | Swift            | keywords, attributes, string interpolation, types, numbers, comments       |
+| `ruby`       | Ruby             | keywords, symbols, interpolated strings, regex, instance vars, comments    |
+| `php`        | PHP              | PHP tags, variables, keywords, strings, heredocs, attributes, comments     |
+| `groovy`     | Groovy           | keywords, GStrings, annotations, closures, types, numbers, comments        |
+| `shell`      | Shell            | keywords, variables, parameter expansions, strings, flags, comments        |
+| `powershell` | PowerShell       | cmdlets, variables, keywords, expandable strings, operators, comments      |
+| `sql`        | SQL              | clauses, keywords, functions, identifiers, strings, numbers, comments      |
+| `yaml`       | YAML             | keys, anchors/aliases, strings, booleans, numbers, block scalars, comments |
+| `toml`       | TOML             | table headers, keys, dates, strings, arrays, numbers, comments             |
+| `dockerfile` | Dockerfile       | instructions, variables, flags, strings, comments                          |
+| `makefile`   | Makefile         | targets, variables, automatic variables, directives, recipes, comments     |
+| `cmake`      | CMake            | commands, variables, generator expressions, strings, comments              |
+| `vue`        | Vue              | template tags/directives, `{{ ... }}` mustaches, `<script>`/`<style>`      |
+| `plaintext`  | Plain Text       | no highlighting (every line is a single `text` token)                      |
 
 You never need to hard-code this list; read it at runtime:
 
@@ -50,11 +69,11 @@ You never need to hard-code this list; read it at runtime:
 import { getSupportedLanguages, isLanguageSupported } from '@nocturnium/svelte-ide';
 
 getSupportedLanguages();
-// → ['javascript', 'typescript', 'jsx', 'tsx', 'html', 'xml',
-//    'css', 'json', 'python', 'go', 'markdown', 'svelte', 'plaintext']
+// Returns all 31 language ids plus 'plaintext'
 
-isLanguageSupported('ts'); // → true  (alias resolves to 'typescript')
-isLanguageSupported('ruby'); // → false (no tokenizer; would fall back to plaintext)
+isLanguageSupported('ts'); // true (alias resolves to 'typescript')
+isLanguageSupported('ruby'); // true
+isLanguageSupported('cobol'); // false (falls back to plaintext)
 ```
 
 Any language that is not in this list, or any unknown alias, is tokenized by the plaintext tokenizer, so the code still renders correctly; it just isn't colored.
@@ -66,18 +85,19 @@ Any language that is not in this list, or any unknown alias, is tokenized by the
 ```ts
 import { resolveLanguage } from '@nocturnium/svelte-ide';
 
-resolveLanguage('js'); // → 'javascript'
-resolveLanguage('.mjs'); // → 'javascript'
-resolveLanguage('TS'); // → 'typescript'
-resolveLanguage('scss'); // → 'css'      (scss/sass/less map to css)
-resolveLanguage('svg'); // → 'xml'
-resolveLanguage('py'); // → 'python'
-resolveLanguage('md'); // → 'markdown'
-resolveLanguage('golang'); // → 'go'
-resolveLanguage('rust'); // → 'rust'     (unknown — returned unchanged, highlights as plaintext)
+resolveLanguage('js'); // 'javascript'
+resolveLanguage('.mjs'); // 'javascript'
+resolveLanguage('TS'); // 'typescript'
+resolveLanguage('scss'); // 'css' (scss/sass/less map to css)
+resolveLanguage('svg'); // 'xml'
+resolveLanguage('py'); // 'python'
+resolveLanguage('md'); // 'markdown'
+resolveLanguage('golang'); // 'go'
+resolveLanguage('rs'); // 'rust'
+resolveLanguage('cobol'); // 'cobol' (unknown, falls back to plaintext)
 ```
 
-Notable alias groups: `js`/`mjs`/`cjs` maps to `javascript`; `ts`/`mts`/`cts` maps to `typescript`; `htm`/`xhtml`/`vue` maps to `html`; `svg`/`xsl`/`xslt`/`rss`/`atom`/`plist` maps to `xml`; `scss`/`sass`/`less` maps to `css`; `jsonc`/`json5` maps to `json`; `py`/`pyw`/`pyi` maps to `python`; `golang` maps to `go`; `md`/`mkd`/`mkdn`/`mdown` maps to `markdown`; `txt`/`text` maps to `plaintext`.
+Notable alias groups: `js`/`mjs`/`cjs` maps to `javascript`; `ts`/`mts`/`cts` maps to `typescript`; `htm`/`xhtml` maps to `html`; `svg`/`xsl`/`xslt`/`rss`/`atom`/`plist` maps to `xml`; `scss`/`sass`/`less` maps to `css`; `jsonc`/`json5` maps to `json`; `py`/`pyw`/`pyi` maps to `python`; `golang` maps to `go`; `md`/`mkd`/`mkdn`/`mdown` maps to `markdown`; `rs` maps to `rust`; `c`/`cc`/`cxx`/`c++`/`h`/`hpp`/`hxx` maps to `cpp`; `cs` maps to `csharp`; `kt`/`kts` maps to `kotlin`; `sc` maps to `scala`; `rb` maps to `ruby`; `phtml` maps to `php`; `gradle`/`jenkinsfile` maps to `groovy`; `sh`/`bash`/`zsh`/`fish`/`ksh` maps to `shell`; `ps1`/`psm1`/`psd1` maps to `powershell`; `psql`/`mysql`/`pgsql` maps to `sql`; `yml` maps to `yaml`; `containerfile` maps to `dockerfile`; `mk`/`mak` maps to `makefile`; `txt`/`text` maps to `plaintext`.
 
 ## The tokenizer API
 
@@ -302,7 +322,7 @@ Each `TokenType` maps to a `token-*` class (dots become hyphens). The shipped th
 | `token-markup-list`                                                                                                                             | `--color-nocturnium-ember`         | `#d4793a`                                 |
 | `token-invalid`                                                                                                                                 | `--ide-error`                      | error red                                 |
 
-`text` tokens are emitted without a span, so they simply inherit the surrounding `--ide-text-primary` color.
+`text` tokens are emitted without a span, so they inherit the surrounding `--ide-text-primary` color.
 
 ### Retheming highlighting
 

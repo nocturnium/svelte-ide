@@ -238,12 +238,12 @@
 							aria-labelledby={groupLabelId(category)}
 						>
 							<div class="command-palette__group-header" role="presentation">
-								<span class="command-palette__group-icon" aria-hidden="true"
-									>{getCategoryIcon(category)}</span
-								>
-								<span class="command-palette__group-label" id={groupLabelId(category)}
-									>{getCategoryLabel(category)}</span
-								>
+								<span class="command-palette__group-icon" aria-hidden="true">
+									{getCategoryIcon(category)}
+								</span>
+								<span class="command-palette__group-label" id={groupLabelId(category)}>
+									{getCategoryLabel(category)}
+								</span>
 							</div>
 							{#each categoryCommands as command, cmdIdx (command.id)}
 								{@const flatIdx = getFlatIndex(category, cmdIdx)}
@@ -258,9 +258,9 @@
 									onclick={() => executeCommand(command)}
 									onmouseenter={() => (selectedIndex = flatIdx)}
 								>
-									<span class="command-palette__item-icon" aria-hidden="true"
-										>{command.icon || ''}</span
-									>
+									<span class="command-palette__item-icon" aria-hidden="true">
+										{command.icon || ''}
+									</span>
 									<span class="command-palette__item-label">
 										<!-- eslint-disable-next-line svelte/no-at-html-tags -- content is sanitized via escapeHtml before regex substitution -->
 										{@html highlightMatch(command.label, query)}

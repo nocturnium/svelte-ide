@@ -33,7 +33,7 @@ Drop the panel into a layout and point the store at your endpoint:
 </div>
 ```
 
-Everything the AI/agents features expose is also re-exported from the package root, so `import { AIPanel } from '@nocturnium/svelte-ide'` works too. The sub-path entry points (`/components/ai`, `/components/agents`, `/stores`, `/types`) exist so you can import only what you use.
+The primary AI components (`AIPanel`, `AIMessage`, `AIToolCallDisplay`, `AIEditPreview`, `AIInlineEdit`, `AISuggestionWidget`) are also re-exported from the package root (`@nocturnium/svelte-ide`). The agent presence components (`AgentAvatar`, `AgentActivityPanel`, `AgentPresenceBar`, `AgentCursor`), the AI store, and the internal AI sub-components (`AIMessageContent`, `AIMessageActions`, `AIConversationList`) live on their dedicated subpaths (`/components/agents`, `/components/ai`, `/stores`, `/types`).
 
 ---
 

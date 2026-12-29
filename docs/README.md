@@ -62,21 +62,22 @@ npm install @nocturnium/svelte-ide
 
 ## Entry points
 
-Nearly everything is re-exported from the package root (a few exports are not; each reference page names its exceptions, for example `CollaborativeEditor` and `RemoteCursor`), but you can import from a narrower entry point to keep bundles lean:
+The package root (`@nocturnium/svelte-ide`) exposes the stable core (editors, layout shell, core UI primitives, AI/LSP components, complexity/tokenizer/theme utilities, the LSP client, curated layout-store functions, and public types). Backend-dependent and experimental subsystems live behind dedicated subpaths so intent stays explicit and tree-shaking stays clean:
 
 ```ts
-// Everything (root)
+// Stable core (root)
 import { CustomEditor, LSPEditor, createLSPClient } from '@nocturnium/svelte-ide';
 import { CollaborativeEditor } from '@nocturnium/svelte-ide/crdt';
 
 // Scoped entry points
 import { openFile } from '@nocturnium/svelte-ide/stores';
 import { EditorPane } from '@nocturnium/svelte-ide/components/editor';
+import { vfsClient } from '@nocturnium/svelte-ide/services';
 import { CollaborativeProvider } from '@nocturnium/svelte-ide/crdt';
 import { createPluginLoader } from '@nocturnium/svelte-ide/plugins';
 ```
 
-Available entry points: `.` · `./theme.css` · `./stores` · `./components/editor` · `./components/core` · `./components/ai` · `./components/layout` · `./components/lsp` · `./components/agents` · `./components/vfs` · `./components/plugins` · `./types` · `./utils` · `./plugins` · `./crdt`.
+Available entry points: `.` · `./theme.css` · `./stores` · `./services` · `./components/editor` · `./components/core` · `./components/ai` · `./components/layout` · `./components/lsp` · `./components/agents` · `./components/vfs` · `./components/plugins` · `./types` · `./utils` · `./plugins` · `./crdt`.
 
 > The `<CollaborativeEditor>` component is exported only from `./crdt`, together with the lower-level CRDT primitives (`CollaborativeDocument`, `CollaborativeProvider`, `createAwarenessProtocol`, `createUndoManager`). See [Collaboration](guides/collaboration.md).
 

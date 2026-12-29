@@ -703,22 +703,28 @@ MIT License - see LICENSE file for details
 						class:active={activeBottomTab === 'terminal'}
 						role="tab"
 						aria-selected={activeBottomTab === 'terminal'}
-						onclick={() => (activeBottomTab = 'terminal')}>Terminal</button
+						onclick={() => (activeBottomTab = 'terminal')}
 					>
+						Terminal
+					</button>
 					<button
 						class="panel-tab"
 						class:active={activeBottomTab === 'output'}
 						role="tab"
 						aria-selected={activeBottomTab === 'output'}
-						onclick={() => (activeBottomTab = 'output')}>Output</button
+						onclick={() => (activeBottomTab = 'output')}
 					>
+						Output
+					</button>
 					<button
 						class="panel-tab"
 						class:active={activeBottomTab === 'problems'}
 						role="tab"
 						aria-selected={activeBottomTab === 'problems'}
-						onclick={() => (activeBottomTab = 'problems')}>Problems</button
+						onclick={() => (activeBottomTab = 'problems')}
 					>
+						Problems
+					</button>
 				</div>
 				{#if activeBottomTab === 'terminal'}
 					<div class="terminal">
